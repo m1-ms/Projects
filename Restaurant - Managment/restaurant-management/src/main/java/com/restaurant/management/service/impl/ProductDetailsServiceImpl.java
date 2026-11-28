@@ -1,3 +1,4 @@
+
 package com.restaurant.management.service.impl;
 
 import com.restaurant.management.config.CacheNames;
@@ -35,9 +36,16 @@ public class ProductDetailsServiceImpl implements ProductDetailsService {
     @Transactional(readOnly = true)
     @Cacheable(cacheNames = CacheNames.PRODUCT_DETAILS, key = "'all:' + #page + ':' + #size")
     public PageResponse<ProductDetailsResponse> getAll(int page, int size) {
-        Pageable pageable = PaginationUtil.toPageable(page, size, Sort.by(Sort.Direction.ASC, "id"));
-        Page<ProductDetailsResponse> result = detailsRepository.findAll(pageable)
+        Pageable pageable = PaginationUtil.toPageable(
+                page,
+                size,
+                Sort.by(Sort.Direction.ASC, "id")
+        );
+
+        Page<ProductDetailsResponse> result = detailsRepository
+                .findAll(pageable)
                 .map(detailsMapper::toResponse);
+
         return PageResponse.from(result);
     }
 
@@ -50,14 +58,22 @@ public class ProductDetailsServiceImpl implements ProductDetailsService {
 
     @Override
     @Transactional(readOnly = true)
-    @Cacheable(cacheNames = CacheNames.PRODUCT_DETAILS, key = "'product:' + #productId")
     public ProductDetailsResponse getByProductId(Long productId) {
-        if (!productRepository.existsById(productId)) {
-            throw new ResourceNotFoundException("product.notfound", String.valueOf(productId));
-        }
-        ProductDetails details = detailsRepository.findByProductId(productId)
+
+        Product product = productRepository
+                .findByIdAndActiveTrue(productId)
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "product.details.notfound.product", String.valueOf(productId)));
+                        "product.notfound",
+                        String.valueOf(productId)
+                ));
+
+        ProductDetails details = detailsRepository
+                .findByProductId(product.getId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "product.details.notfound.product",
+                        String.valueOf(productId)
+                ));
+
         return detailsMapper.toResponse(details);
     }
 
@@ -65,16 +81,27 @@ public class ProductDetailsServiceImpl implements ProductDetailsService {
     @Transactional
     @CacheEvict(cacheNames = CacheNames.PRODUCT_DETAILS, allEntries = true)
     public ProductDetailsResponse save(ProductDetailsCreateRequest request) {
-        Product product = productRepository.findById(request.getProductId())
+
+        Product product = productRepository
+                .findById(request.getProductId())
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "product.notfound", String.valueOf(request.getProductId())));
+                        "product.notfound",
+                        String.valueOf(request.getProductId())
+                ));
+
         if (product.getDetails() != null) {
-            throw new DuplicateResourceException("product.details.duplicate", String.valueOf(product.getId()));
+            throw new DuplicateResourceException(
+                    "product.details.duplicate",
+                    String.valueOf(product.getId())
+            );
         }
+
         ProductDetails details = detailsMapper.toEntity(request);
         details.setProduct(product);
+
         ProductDetails saved = detailsRepository.save(details);
         product.setDetails(saved);
+
         return detailsMapper.toResponse(saved);
     }
 
@@ -82,17 +109,24 @@ public class ProductDetailsServiceImpl implements ProductDetailsService {
     @Transactional
     @CacheEvict(cacheNames = CacheNames.PRODUCT_DETAILS, allEntries = true)
     public ProductDetailsResponse update(ProductDetailsUpdateRequest request) {
+
         ProductDetails details = findOrThrow(request.getId());
+
         detailsMapper.updateEntity(details, request);
-        return detailsMapper.toResponse(detailsRepository.save(details));
+
+        return detailsMapper.toResponse(
+                detailsRepository.save(details)
+        );
     }
 
     @Override
     @Transactional
     @CacheEvict(cacheNames = CacheNames.PRODUCT_DETAILS, allEntries = true)
     public void delete(Long id) {
+
         ProductDetails details = findOrThrow(id);
         Product product = details.getProduct();
+
         if (product != null) {
             product.setDetails(null);
         } else {
@@ -102,6 +136,9 @@ public class ProductDetailsServiceImpl implements ProductDetailsService {
 
     private ProductDetails findOrThrow(Long id) {
         return detailsRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("product.details.notfound", String.valueOf(id)));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "product.details.notfound",
+                        String.valueOf(id)
+                ));
     }
 }
