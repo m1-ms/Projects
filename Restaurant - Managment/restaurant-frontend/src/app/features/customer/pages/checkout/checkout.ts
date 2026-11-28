@@ -1,7 +1,7 @@
-
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 
 import {
   CartService,
@@ -9,6 +9,10 @@ import {
 } from '../../../../core/services/cart.service';
 
 import { AuthService } from '../../../../core/services/auth.service';
+import {
+  CreateOrderRequest,
+  OrderService,
+} from '../../../../core/services/order.service';
 
 interface CustomerDetails {
   fullName: string;
@@ -17,18 +21,6 @@ interface CustomerDetails {
   city: string;
   address: string;
   notes: string;
-}
-
-interface Order {
-  id: string;
-  date: string;
-  customer: CustomerDetails;
-  items: CartItem[];
-  subtotal: number;
-  deliveryFee: number;
-  total: number;
-  paymentMethod: string;
-  status: string;
 }
 
 @Component({
@@ -40,10 +32,12 @@ interface Order {
 export class Checkout {
   private readonly cartService = inject(CartService);
   private readonly authService = inject(AuthService);
+  private readonly orderService = inject(OrderService);
   private readonly router = inject(Router);
 
   deliveryFee = 3.99;
-  paymentMethod = 'Cash on Delivery';
+  paymentMethod: 'Cash on Delivery' | 'Card on Delivery' =
+    'Cash on Delivery';
 
   customer: CustomerDetails = {
     fullName: '',
@@ -57,6 +51,7 @@ export class Checkout {
   errorMessage = '';
   orderPlaced = false;
   orderNumber = '';
+  isSubmitting = false;
 
   get cartItems(): CartItem[] {
     return this.cartService.items();
@@ -74,18 +69,12 @@ export class Checkout {
     return this.subtotal + this.deliveryFee;
   }
 
-  private getOrdersStorageKey(): string | null {
-    const user = this.authService.getUser();
-
-    if (!user) {
-      return null;
-    }
-
-    return `storm_orders_${user.username}`;
-  }
-
   placeOrder(): void {
     this.errorMessage = '';
+
+    if (this.isSubmitting) {
+      return;
+    }
 
     if (!this.authService.isLoggedIn()) {
       this.errorMessage = 'Please login before placing an order.';
@@ -94,6 +83,12 @@ export class Checkout {
 
     if (this.cartItems.length === 0) {
       this.errorMessage = 'Your cart is empty.';
+      return;
+    }
+
+    if (this.cartItems.some(item => item.active === false)) {
+      this.errorMessage =
+        'Your cart contains unavailable products. Please remove them first.';
       return;
     }
 
@@ -118,41 +113,63 @@ export class Checkout {
       return;
     }
 
-    const storageKey = this.getOrdersStorageKey();
-
-    if (!storageKey) {
-      this.errorMessage = 'Unable to identify your account. Please login again.';
-      return;
-    }
-
-    const order: Order = {
-      id: `STR-${Date.now().toString().slice(-8)}`,
-      date: new Date().toISOString(),
-      customer: { ...this.customer },
-      items: this.cartItems.map(item => ({ ...item })),
-      subtotal: this.subtotal,
-      deliveryFee: this.deliveryFee,
-      total: this.total,
+    const request: CreateOrderRequest = {
+      items: this.cartItems.map(item => ({
+        productId: item.id,
+        quantity: item.quantity,
+        selectedSize: item.selectedSize ?? null,
+      })),
+      customerFullName: this.customer.fullName.trim(),
+      customerEmail: this.customer.email.trim(),
+      customerPhone: this.customer.phone.trim(),
+      city: this.customer.city.trim(),
+      address: this.customer.address.trim(),
+      notes: this.customer.notes.trim() || undefined,
       paymentMethod: this.paymentMethod,
-      status: 'Pending',
     };
 
-    try {
-      const savedOrders = JSON.parse(
-        localStorage.getItem(storageKey) || '[]',
-      ) as Order[];
+    this.isSubmitting = true;
 
-      savedOrders.push(order);
+    this.orderService.createOrder(request)
+      .pipe(
+        finalize(() => {
+          this.isSubmitting = false;
+        }),
+      )
+      .subscribe({
+        next: response => {
+          if (!response.success || !response.data) {
+            this.errorMessage =
+              response.message || 'Unable to place your order.';
+            return;
+          }
 
-      localStorage.setItem(storageKey, JSON.stringify(savedOrders));
+          this.orderNumber = response.data.code;
+          this.orderPlaced = true;
 
-      this.orderNumber = order.id;
-      this.cartService.clearCart();
-      this.orderPlaced = true;
+          this.cartService.clearCart();
 
-      void this.router.navigate(['/order-confirmation', order.id]);
-    } catch {
-      this.errorMessage = 'Unable to save your order. Please try again.';
-    }
+          void this.router.navigate([
+            '/order-confirmation',
+            response.data.id,
+          ]);
+        },
+        error: error => {
+          this.errorMessage = this.getErrorMessage(error);
+        },
+      });
+  }
+
+  private getErrorMessage(error: unknown): string {
+    const response = error as {
+      error?: {
+        message?: string;
+      };
+    };
+
+    return (
+      response?.error?.message ||
+      'Unable to place your order. Please try again.'
+    );
   }
 }

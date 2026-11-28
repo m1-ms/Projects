@@ -205,12 +205,16 @@
             <button
               type="button"
               class="place-order-button"
+              [disabled]="isSubmitting"
               (click)="placeOrder()"
             >
-              Place Order
+              {{ isSubmitting ? 'Placing Order...' : 'Place Order' }}
               <span>→</span>
             </button>
 
+            <p class="secure-note">
+              Your order will be submitted to Storm Restaurant.
+            </p>
             <p class="secure-note">
               Your order information is stored locally for this frontend demo.
             </p>

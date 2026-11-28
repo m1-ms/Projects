@@ -2,7 +2,20 @@
 <section class="confirmation-page">
   <div class="container">
 
-    @if (order; as currentOrder) {
+    @if (loading) {
+      <div class="order-not-found">
+        <h1>Loading Your Order...</h1>
+        <p>Please wait while we retrieve your order details.</p>
+      </div>
+    } @else if (errorMessage) {
+      <div class="order-not-found">
+        <h1>Unable to Load Order</h1>
+        <p>{{ errorMessage }}</p>
+        <a routerLink="/orders" class="primary-button">
+          Back to My Orders
+        </a>
+      </div>
+    } @else if (order; as currentOrder) {
       <div class="confirmation-card">
 
         <div class="confirmation-success">

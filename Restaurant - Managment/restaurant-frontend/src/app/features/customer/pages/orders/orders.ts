@@ -1,27 +1,30 @@
-
 import { Component, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DatePipe, DecimalPipe } from '@angular/common';
+import { finalize } from 'rxjs';
 
-import { CartItem } from '../../../../core/services/cart.service';
-import { AuthService } from '../../../../core/services/auth.service';
+import {
+  OrderService,
+  Order as ApiOrder,
+} from '../../../../core/services/order.service';
 
-interface CustomerDetails {
-  fullName: string;
-  email: string;
-  phone: string;
-  city: string;
-  address: string;
-  notes: string;
+interface OrderHistoryItem {
+  id: number;
+  name: string;
+  image: string;
+  quantity: number;
+  selectedSize: string | null;
+  price: number;
 }
 
-interface Order {
-  id: string;
+interface OrderHistory {
+  id: number;
+  code: string;
   date: string;
-  customer: CustomerDetails;
-  items: CartItem[];
-  subtotal: number;
-  deliveryFee: number;
+  customer: {
+    city: string;
+  };
+  items: OrderHistoryItem[];
   total: number;
   paymentMethod: string;
   status: string;
@@ -34,9 +37,9 @@ interface Order {
   styleUrl: './orders.scss',
 })
 export class Orders implements OnInit {
-  private readonly authService = inject(AuthService);
+  private readonly orderService = inject(OrderService);
 
-  orders: Order[] = [];
+  orders: OrderHistory[] = [];
   loading = true;
   errorMessage = '';
 
@@ -48,40 +51,58 @@ export class Orders implements OnInit {
     this.loading = true;
     this.errorMessage = '';
 
-    try {
-      const user = this.authService.getUser();
+    this.orderService.getMyOrders()
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+        }),
+      )
+      .subscribe({
+        next: response => {
+          if (!response.success || !response.data) {
+            this.orders = [];
+            this.errorMessage =
+              response.message || 'Unable to load your orders.';
+            return;
+          }
 
-      if (!user) {
-        this.orders = [];
-        return;
-      }
-
-      const storageKey = `storm_orders_${user.username}`;
-
-      const savedOrders = JSON.parse(
-        localStorage.getItem(storageKey) || '[]',
-      ) as Order[];
-
-      if (!Array.isArray(savedOrders)) {
-        this.orders = [];
-        this.errorMessage = 'Unable to load your orders.';
-        return;
-      }
-
-      this.orders = [...savedOrders].sort(
-        (a, b) =>
-          new Date(b.date).getTime() - new Date(a.date).getTime(),
-      );
-    } catch {
-      this.orders = [];
-      this.errorMessage =
-        'Something went wrong while loading your orders.';
-    } finally {
-      this.loading = false;
-    }
+          this.orders = response.data.content.map(order =>
+            this.mapOrder(order),
+          );
+        },
+        error: error => {
+          this.orders = [];
+          this.errorMessage =
+            error?.error?.message ||
+            'Something went wrong while loading your orders.';
+        },
+      });
   }
 
-  getItemsCount(order: Order): number {
+  private mapOrder(order: ApiOrder): OrderHistory {
+    return {
+      id: order.id,
+      code: order.code,
+      date: order.createdDate,
+      customer: {
+        city: order.deliveryCity,
+      },
+      items: (order.items ?? []).map(item => ({
+        id: item.id,
+        name: item.name,
+        image: item.imagePath ||
+          'https://images.unsplash.com/photo-1546549032-9571cd6b27df?w=700&auto=format&fit=crop&q=85',
+        quantity: item.quantity,
+        selectedSize: item.selectedSize,
+        price: item.unitPrice,
+      })),
+      total: order.totalPrice,
+      paymentMethod: order.paymentMethod,
+      status: order.status,
+    };
+  }
+
+  getItemsCount(order: OrderHistory): number {
     return order.items.reduce(
       (total, item) => total + item.quantity,
       0,

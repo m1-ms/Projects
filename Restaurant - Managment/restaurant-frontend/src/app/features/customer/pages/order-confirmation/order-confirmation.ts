@@ -1,25 +1,31 @@
-
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
+import { finalize } from 'rxjs';
 
-import { CartItem } from '../../../../core/services/cart.service';
-import { AuthService } from '../../../../core/services/auth.service';
+import { OrderService, Order as ApiOrder } from '../../../../core/services/order.service';
 
-interface CustomerDetails {
-  fullName: string;
-  email: string;
-  phone: string;
-  city: string;
-  address: string;
-  notes: string;
+interface ConfirmationItem {
+  id: number;
+  name: string;
+  image: string;
+  quantity: number;
+  selectedSize: string | null;
+  price: number;
 }
 
-interface Order {
+interface ConfirmationOrder {
   id: string;
   date: string;
-  customer: CustomerDetails;
-  items: CartItem[];
+  customer: {
+    fullName: string;
+    email: string;
+    phone: string;
+    city: string;
+    address: string;
+    notes: string | null;
+  };
+  items: ConfirmationItem[];
   subtotal: number;
   deliveryFee: number;
   total: number;
@@ -34,36 +40,70 @@ interface Order {
   styleUrl: './order-confirmation.scss',
 })
 export class OrderConfirmation {
-  private route = inject(ActivatedRoute);
-  private authService = inject(AuthService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly orderService = inject(OrderService);
 
-  order: Order | null = null;
+  order: ConfirmationOrder | null = null;
+  loading = true;
+  errorMessage = '';
 
   constructor() {
     this.loadOrder();
   }
 
   private loadOrder(): void {
-    const orderId = this.route.snapshot.paramMap.get('id');
-    const user = this.authService.getUser();
+    const orderId = Number(this.route.snapshot.paramMap.get('id'));
 
-    if (!orderId || !user) {
-      this.order = null;
+    if (!Number.isInteger(orderId) || orderId <= 0) {
+      this.loading = false;
       return;
     }
 
-    try {
-      const storageKey = `storm_orders_${user.username}`;
+    this.orderService.getMyOrder(orderId)
+      .pipe(finalize(() => this.loading = false))
+      .subscribe({
+        next: response => {
+          if (!response.success || !response.data) {
+            this.errorMessage = response.message || 'Order not found.';
+            return;
+          }
 
-      const savedOrders = JSON.parse(
-        localStorage.getItem(storageKey) || '[]',
-      ) as Order[];
+          this.order = this.mapOrder(response.data);
+        },
+        error: error => {
+          this.errorMessage =
+            error?.error?.message || 'Unable to load this order.';
+        },
+      });
+  }
 
-      this.order =
-        savedOrders.find((order) => order.id === orderId) ?? null;
-    } catch {
-      this.order = null;
-    }
+  private mapOrder(order: ApiOrder): ConfirmationOrder {
+    return {
+      id: order.code,
+      date: order.createdDate,
+      customer: {
+        fullName: order.customerFullName,
+        email: order.customerEmail,
+        phone: order.customerPhone,
+        city: order.deliveryCity,
+        address: order.deliveryAddress,
+        notes: order.deliveryNotes,
+      },
+      items: order.items.map(item => ({
+        id: item.id,
+        name: item.name,
+        image: item.imagePath ||
+          'https://images.unsplash.com/photo-1546549032-9571cd6b27df?w=700&auto=format&fit=crop&q=85',
+        quantity: item.quantity,
+        selectedSize: item.selectedSize,
+        price: item.unitPrice,
+      })),
+      subtotal: order.subtotal,
+      deliveryFee: order.deliveryFee,
+      total: order.totalPrice,
+      paymentMethod: order.paymentMethod,
+      status: order.status,
+    };
   }
 
   get totalItems(): number {
