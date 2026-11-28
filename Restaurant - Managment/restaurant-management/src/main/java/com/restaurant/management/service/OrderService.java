@@ -1,9 +1,11 @@
+
 package com.restaurant.management.service;
 
 import com.restaurant.management.dto.request.AuditSearchCriteria;
 import com.restaurant.management.dto.request.OrderRequest;
 import com.restaurant.management.dto.response.OrderResponse;
 import com.restaurant.management.dto.response.PageResponse;
+import com.restaurant.management.enums.OrderStatus;
 
 public interface OrderService {
 
@@ -17,5 +19,11 @@ public interface OrderService {
 
     OrderResponse getOrderById(Long id);
 
-    PageResponse<OrderResponse> searchOrders(AuditSearchCriteria criteria, int page, int size);
+    OrderResponse updateStatus(Long id, OrderStatus status);
+
+    PageResponse<OrderResponse> searchOrders(
+            AuditSearchCriteria criteria,
+            int page,
+            int size
+    );
 }

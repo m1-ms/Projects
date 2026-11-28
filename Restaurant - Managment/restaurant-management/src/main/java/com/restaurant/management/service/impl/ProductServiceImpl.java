@@ -419,7 +419,13 @@ public class ProductServiceImpl implements ProductService {
     }
 
     private void assertNotOrdered(Product product) {
-        if (orderRepository.existsByProductsId(product.getId())) {
+        boolean existsInLegacyOrders =
+                orderRepository.existsByProductsId(product.getId());
+
+        boolean existsInNewOrders =
+                orderRepository.existsByItems_Product_Id(product.getId());
+
+        if (existsInLegacyOrders || existsInNewOrders) {
             throw new ResourceInUseException(
                     "product.in.use",
                     product.getName()
