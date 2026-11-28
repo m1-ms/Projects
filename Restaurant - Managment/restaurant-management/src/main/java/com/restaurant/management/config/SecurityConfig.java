@@ -79,10 +79,16 @@ public class SecurityConfig {
                                 "/api/products/active/**"
                         ).permitAll()
 
+                        // Public product details endpoint used by customers.
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/product-details/product/*"
+                        ).permitAll()
+
+                        // Public customer-facing read endpoints.
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/categories/**",
-                                "/api/product-details/**",
                                 "/api/chefs/**"
                         ).permitAll()
 
@@ -124,6 +130,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/orders/**")
                         .hasAnyRole(user, admin)
 
+                        // Administrative endpoints.
                         .requestMatchers(
                                 "/api/categories/**",
                                 "/api/products/**",
