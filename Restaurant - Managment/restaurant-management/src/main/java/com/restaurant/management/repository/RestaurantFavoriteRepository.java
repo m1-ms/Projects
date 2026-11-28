@@ -1,3 +1,4 @@
+
 package com.restaurant.management.repository;
 
 import com.restaurant.management.entity.RestaurantFavorite;
@@ -16,14 +17,19 @@ public interface RestaurantFavoriteRepository
             "product",
             "product.category"
     })
-    List<RestaurantFavorite> findAllByUser_IdOrderByIdDesc(Long userId);
+    List<RestaurantFavorite> findAllByUser_IdAndProduct_ActiveTrueOrderByIdDesc(
+            Long userId
+    );
 
     Optional<RestaurantFavorite> findByUser_IdAndProduct_Id(
             Long userId,
             Long productId
     );
 
-    void deleteByUser_IdAndProduct_Id(Long userId, Long productId);
+    void deleteByUser_IdAndProduct_Id(
+            Long userId,
+            Long productId
+    );
 
     void deleteAllByUser_Id(Long userId);
 }

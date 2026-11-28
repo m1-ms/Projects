@@ -1,3 +1,4 @@
+
 package com.restaurant.management.service.impl;
 
 import com.restaurant.management.dto.response.ProductResponse;
@@ -40,21 +41,23 @@ public class FavoriteServiceImpl implements FavoriteService {
 
         RestaurantUser user = currentUserService.getCurrentUser();
 
+        Product product = productRepository
+                .findByIdAndActiveTrue(productId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "product.notfound",
+                                String.valueOf(productId)
+                        )
+                );
+
         boolean alreadyFavorite = favoriteRepository
                 .findByUser_IdAndProduct_Id(user.getId(), productId)
                 .isPresent();
 
         if (!alreadyFavorite) {
 
-            Product product = productRepository.findById(productId)
-                    .orElseThrow(() ->
-                            new ResourceNotFoundException(
-                                    "product.notfound",
-                                    String.valueOf(productId)
-                            )
-                    );
-
             RestaurantFavorite favorite = new RestaurantFavorite();
+
             favorite.setUser(user);
             favorite.setProduct(product);
 
@@ -92,7 +95,7 @@ public class FavoriteServiceImpl implements FavoriteService {
     private List<ProductResponse> loadFavorites(Long userId) {
 
         return favoriteRepository
-                .findAllByUser_IdOrderByIdDesc(userId)
+                .findAllByUser_IdAndProduct_ActiveTrueOrderByIdDesc(userId)
                 .stream()
                 .map(favorite ->
                         productMapper.toResponse(favorite.getProduct())
