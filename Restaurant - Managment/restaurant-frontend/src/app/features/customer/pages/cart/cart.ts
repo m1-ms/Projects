@@ -1,6 +1,7 @@
 
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+
 import {
   CartService,
   CartItem,
@@ -13,7 +14,7 @@ import {
   styleUrl: './cart.scss',
 })
 export class Cart {
-  private cartService = inject(CartService);
+  private readonly cartService = inject(CartService);
 
   deliveryFee = 3.99;
 
@@ -27,6 +28,14 @@ export class Cart {
     return this.cartService.items();
   }
 
+  get unavailableItems(): CartItem[] {
+    return this.cartService.unavailableItems();
+  }
+
+  get hasUnavailableItems(): boolean {
+    return this.cartService.hasUnavailableItems();
+  }
+
   get subtotal(): number {
     return this.cartService.subtotal();
   }
@@ -36,7 +45,7 @@ export class Cart {
   }
 
   get total(): number {
-    if (this.cartItems.length === 0) {
+    if (this.totalItems === 0 || this.hasUnavailableItems) {
       return 0;
     }
 
@@ -48,6 +57,10 @@ export class Cart {
   }
 
   increaseQuantity(item: CartItem): void {
+    if (!item.active) {
+      return;
+    }
+
     this.cartService.increaseQuantity(
       item.id,
       item.selectedSize
@@ -55,6 +68,10 @@ export class Cart {
   }
 
   decreaseQuantity(item: CartItem): void {
+    if (!item.active) {
+      return;
+    }
+
     this.cartService.decreaseQuantity(
       item.id,
       item.selectedSize
@@ -64,7 +81,7 @@ export class Cart {
   removeItem(itemId: number, selectedSize?: string): void {
     this.cartService.removeItem(itemId, selectedSize);
 
-    if (this.cartItems.length === 0) {
+    if (this.totalItems === 0) {
       this.clearPromo();
     }
   }
@@ -76,6 +93,14 @@ export class Cart {
 
   applyPromo(): void {
     const code = this.promoInput.trim().toUpperCase();
+
+    if (this.hasUnavailableItems) {
+      this.showPromoMessage(
+        'Remove unavailable products before applying a promo code.',
+        'error'
+      );
+      return;
+    }
 
     if (!code) {
       this.showPromoMessage(

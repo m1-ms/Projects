@@ -1,3 +1,4 @@
+
 package com.restaurant.management.service.impl;
 
 import com.restaurant.management.dto.request.AddCartItemRequest;
@@ -48,7 +49,9 @@ public class CartServiceImpl implements CartService {
 
         RestaurantUser user = currentUserService.getCurrentUser();
 
-        Product product = productRepository.findByIdAndActiveTrue(request.getProductId())
+        Product product = productRepository.findByIdAndActiveTrue(
+                        request.getProductId()
+                )
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
                                 "product.notfound",
@@ -108,6 +111,16 @@ public class CartServiceImpl implements CartService {
         RestaurantUser user = currentUserService.getCurrentUser();
 
         RestaurantCartItem item = findCartItem(itemId, user.getId());
+
+        Long productId = item.getProduct().getId();
+
+        productRepository.findByIdAndActiveTrue(productId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException(
+                                "product.notfound",
+                                String.valueOf(productId)
+                        )
+                );
 
         item.setQuantity(request.getQuantity());
 

@@ -1,3 +1,4 @@
+
 package com.restaurant.management.dto.response;
 
 import lombok.Builder;
@@ -19,4 +20,5 @@ public class CartItemResponse {
     private final Integer quantity;
     private final String selectedSize;
     private final BigDecimal lineTotal;
+    private final boolean active;
 }

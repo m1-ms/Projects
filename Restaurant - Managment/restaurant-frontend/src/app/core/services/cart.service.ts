@@ -30,6 +30,7 @@ export interface CartItem {
   image: string;
   quantity: number;
   selectedSize?: string;
+  active: boolean;
 }
 
 export interface CartProduct {
@@ -52,6 +53,7 @@ interface CartApiItem {
   quantity: number;
   selectedSize: string | null;
   lineTotal: number;
+  active?: boolean;
 }
 
 interface CartApiData {
@@ -86,17 +88,29 @@ export class CartService {
   readonly error = this.errorSignal.asReadonly();
 
   readonly totalItems = computed(() =>
-    this.itemsSignal().reduce(
-      (total, item) => total + item.quantity,
-      0,
-    ),
+    this.itemsSignal()
+      .filter(item => item.active)
+      .reduce(
+        (total, item) => total + item.quantity,
+        0,
+      ),
   );
 
   readonly subtotal = computed(() =>
-    this.itemsSignal().reduce(
-      (total, item) => total + item.price * item.quantity,
-      0,
-    ),
+    this.itemsSignal()
+      .filter(item => item.active)
+      .reduce(
+        (total, item) => total + item.price * item.quantity,
+        0,
+      ),
+  );
+
+  readonly unavailableItems = computed(() =>
+    this.itemsSignal().filter(item => !item.active),
+  );
+
+  readonly hasUnavailableItems = computed(() =>
+    this.unavailableItems().length > 0,
   );
 
   constructor() {
@@ -159,7 +173,7 @@ export class CartService {
   increaseQuantity(id: number, selectedSize?: string): void {
     const item = this.findCartItem(id, selectedSize);
 
-    if (!item || item.quantity >= 20) {
+    if (!item || !item.active || item.quantity >= 20) {
       return;
     }
 
@@ -174,7 +188,7 @@ export class CartService {
   decreaseQuantity(id: number, selectedSize?: string): void {
     const item = this.findCartItem(id, selectedSize);
 
-    if (!item || item.quantity <= 1) {
+    if (!item || !item.active || item.quantity <= 1) {
       return;
     }
 
@@ -227,12 +241,14 @@ export class CartService {
 
     this.loadingSignal.set(true);
 
-    this.fetchCart()
+    this.syncGuestCart()
       .pipe(
         finalize(() => this.loadingSignal.set(false)),
       )
       .subscribe({
-        next: cart => this.applyCart(cart),
+        next: cart => {
+          this.applyCart(cart);
+        },
         error: error => {
           this.errorSignal.set(this.getErrorMessage(error));
         },
@@ -246,6 +262,7 @@ export class CartService {
   ): void {
     const items = this.readGuestItems();
     const normalizedSize = this.normalizeSize(selectedSize);
+
     const safeQuantity = Math.min(
       20,
       Math.max(1, Math.floor(quantity)),
@@ -262,6 +279,7 @@ export class CartService {
           20,
           items[existingIndex].quantity + safeQuantity,
         ),
+        active: true,
       };
     } else {
       items.push({
@@ -274,6 +292,7 @@ export class CartService {
         image: product.image,
         quantity: safeQuantity,
         selectedSize: normalizedSize ?? undefined,
+        active: true,
       });
     }
 
@@ -304,6 +323,10 @@ export class CartService {
     item: CartItem,
     quantity: number,
   ): void {
+    if (!item.active) {
+      return;
+    }
+
     const updatedItems = this.readGuestItems().map(guestItem =>
       this.isSameLine(guestItem, item.id, item.selectedSize)
         ? { ...guestItem, quantity }
@@ -348,7 +371,8 @@ export class CartService {
   }
 
   private syncGuestCart(): Observable<CartApiData> {
-    const guestItems = this.readGuestItems();
+    const guestItems = this.readGuestItems()
+      .filter(item => item.active);
 
     if (guestItems.length === 0) {
       return this.fetchCart();
@@ -377,6 +401,14 @@ export class CartService {
             }
           }),
           catchError(error => {
+            if (this.getHttpStatus(error) === 404) {
+              this.updateGuestItemAvailability(
+                item.id,
+                item.selectedSize,
+                false,
+              );
+            }
+
             this.errorSignal.set(this.getErrorMessage(error));
             return of(null);
           }),
@@ -396,6 +428,20 @@ export class CartService {
     );
 
     this.storeGuestItems(remainingItems);
+  }
+
+  private updateGuestItemAvailability(
+    productId: number,
+    selectedSize: string | undefined,
+    active: boolean,
+  ): void {
+    const updatedItems = this.readGuestItems().map(item =>
+      this.isSameLine(item, productId, selectedSize)
+        ? { ...item, active }
+        : item,
+    );
+
+    this.storeGuestItems(updatedItems);
   }
 
   private readGuestItems(): CartItem[] {
@@ -451,6 +497,10 @@ export class CartService {
           typeof item['selectedSize'] === 'string'
             ? this.normalizeSize(item['selectedSize'] as string) ?? undefined
             : undefined,
+        active:
+          typeof item['active'] === 'boolean'
+            ? item['active'] as boolean
+            : true,
       });
     }
 
@@ -480,19 +530,24 @@ export class CartService {
       quantity: item.quantity,
       selectedSize: item.selectedSize ?? null,
       lineTotal: item.price * item.quantity,
+      active: item.active,
     }));
 
     return {
       id: null,
       items,
-      totalItems: items.reduce(
-        (total, item) => total + item.quantity,
-        0,
-      ),
-      subtotal: items.reduce(
-        (total, item) => total + item.lineTotal,
-        0,
-      ),
+      totalItems: items
+        .filter(item => item.active)
+        .reduce(
+          (total, item) => total + item.quantity,
+          0,
+        ),
+      subtotal: items
+        .filter(item => item.active)
+        .reduce(
+          (total, item) => total + item.lineTotal,
+          0,
+        ),
     };
   }
 
@@ -555,6 +610,10 @@ export class CartService {
         },
         error: error => {
           this.errorSignal.set(this.getErrorMessage(error));
+
+          if (this.getHttpStatus(error) === 404) {
+            this.refreshCart();
+          }
         },
       });
   }
@@ -573,6 +632,7 @@ export class CartService {
       image: item.imagePath || fallbackImage,
       quantity: item.quantity,
       selectedSize: item.selectedSize ?? undefined,
+      active: item.active ?? true,
     }));
 
     if (this.authService.isLoggedIn()) {
@@ -623,6 +683,16 @@ export class CartService {
     }
 
     return size.trim();
+  }
+
+  private getHttpStatus(error: unknown): number | null {
+    if (typeof error !== 'object' || error === null) {
+      return null;
+    }
+
+    const status = (error as { status?: unknown }).status;
+
+    return typeof status === 'number' ? status : null;
   }
 
   private getErrorMessage(error: unknown): string {

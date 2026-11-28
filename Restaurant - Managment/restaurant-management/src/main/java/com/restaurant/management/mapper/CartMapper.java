@@ -1,3 +1,4 @@
+
 package com.restaurant.management.mapper;
 
 import com.restaurant.management.dto.response.CartItemResponse;
@@ -23,10 +24,12 @@ public class CartMapper {
                   .toList();
 
         int totalItems = items.stream()
+                .filter(CartItemResponse::isActive)
                 .mapToInt(CartItemResponse::getQuantity)
                 .sum();
 
         BigDecimal subtotal = items.stream()
+                .filter(CartItemResponse::isActive)
                 .map(CartItemResponse::getLineTotal)
                 .reduce(BigDecimal.ZERO, BigDecimal::add)
                 .setScale(2, RoundingMode.HALF_UP);
@@ -58,6 +61,7 @@ public class CartMapper {
                 .quantity(item.getQuantity())
                 .selectedSize(item.getSelectedSize())
                 .lineTotal(lineTotal)
+                .active(product.isActive())
                 .build();
     }
 }
