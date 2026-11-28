@@ -1,3 +1,4 @@
+
 package com.restaurant.management.dto.response;
 
 import lombok.Builder;
@@ -9,7 +10,15 @@ import java.math.BigDecimal;
 @Builder
 public class OrderItemResponse {
 
+    private final Long id;
     private final Long productId;
+
     private final String name;
-    private final BigDecimal price;
+    private final String description;
+    private final String imagePath;
+
+    private final BigDecimal unitPrice;
+    private final Integer quantity;
+    private final String selectedSize;
+    private final BigDecimal lineTotal;
 }

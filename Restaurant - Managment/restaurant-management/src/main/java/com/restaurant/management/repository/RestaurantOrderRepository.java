@@ -1,3 +1,4 @@
+
 package com.restaurant.management.repository;
 
 import com.restaurant.management.entity.RestaurantOrder;
@@ -14,7 +15,8 @@ import java.util.Optional;
 
 @Repository
 public interface RestaurantOrderRepository
-        extends JpaRepository<RestaurantOrder, Long>, JpaSpecificationExecutor<RestaurantOrder> {
+        extends JpaRepository<RestaurantOrder, Long>,
+        JpaSpecificationExecutor<RestaurantOrder> {
 
     @Override
     @EntityGraph(attributePaths = "user")
@@ -22,20 +24,39 @@ public interface RestaurantOrderRepository
 
     @Override
     @EntityGraph(attributePaths = "user")
-    Page<RestaurantOrder> findAll(Specification<RestaurantOrder> specification, Pageable pageable);
+    Page<RestaurantOrder> findAll(
+            Specification<RestaurantOrder> specification,
+            Pageable pageable
+    );
 
     @Override
-    @EntityGraph(attributePaths = {"user", "products"})
+    @EntityGraph(attributePaths = {
+            "user",
+            "products",
+            "items.product"
+    })
     Optional<RestaurantOrder> findById(Long id);
 
     @EntityGraph(attributePaths = "user")
-    Page<RestaurantOrder> findByUserId(Long userId, Pageable pageable);
+    Page<RestaurantOrder> findByUserId(
+            Long userId,
+            Pageable pageable
+    );
 
-    @EntityGraph(attributePaths = {"user", "products"})
-    Optional<RestaurantOrder> findByIdAndUserId(Long id, Long userId);
+    @EntityGraph(attributePaths = {
+            "user",
+            "products",
+            "items.product"
+    })
+    Optional<RestaurantOrder> findByIdAndUserId(
+            Long id,
+            Long userId
+    );
 
     @EntityGraph(attributePaths = "user")
     List<RestaurantOrder> findTop5ByOrderByIdDesc();
 
     boolean existsByProductsId(Long productId);
+
+    boolean existsByItems_Product_Id(Long productId);
 }
