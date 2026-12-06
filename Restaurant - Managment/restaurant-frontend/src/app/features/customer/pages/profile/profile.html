@@ -1,13 +1,14 @@
 
 <section class="profile-page">
 
+  <!-- Profile Hero -->
   <div class="profile-hero">
     <div class="container">
       <span class="profile-hero__eyebrow">YOUR ACCOUNT</span>
 
       <h1>My <span>Profile</span></h1>
 
-      <p>View your personal information and keep track of your orders.</p>
+      <p>Manage your personal information and keep track of your orders.</p>
 
       <div class="profile-breadcrumb">
         <a routerLink="/">Home</a>
@@ -19,6 +20,7 @@
 
   <div class="container profile-container">
 
+    <!-- Profile Statistics -->
     <div class="profile-stats">
 
       <article class="stat-card">
@@ -47,21 +49,23 @@
         </div>
         <div>
           <span>Total Spent</span>
-          <strong>{{ totalSpent | number:'1.2-2' }} EGP</strong>
+          <strong>${{ totalSpent | number:'1.2-2' }}</strong>
         </div>
       </article>
 
     </div>
 
+    <!-- Profile Content -->
     <div class="profile-content">
 
+      <!-- Personal Information -->
       <section class="profile-card">
 
         <div class="profile-card__header">
           <div>
             <span class="section-eyebrow">ACCOUNT INFORMATION</span>
             <h2>Personal Information</h2>
-            <p>Your registered account details.</p>
+            <p>View and manage your registered account details.</p>
           </div>
 
           <div class="profile-card__icon">
@@ -70,99 +74,283 @@
         </div>
 
         @if (isLoading) {
+
           <div class="profile-message">
             <i class="ti ti-loader"></i>
             Loading your account information...
           </div>
-        } @else if (errorMessage) {
-          <div class="profile-message profile-message--error">
-            <i class="ti ti-alert-circle"></i>
-            {{ errorMessage }}
-          </div>
+
         } @else if (profile) {
 
-          <div class="profile-form">
+          <!-- Feedback Messages -->
+          @if (successMessage) {
+            <div class="profile-message profile-message--success" role="status">
+              <i class="ti ti-circle-check"></i>
+              {{ successMessage }}
+            </div>
+          }
+
+          @if (errorMessage) {
+            <div class="profile-message profile-message--error" role="alert">
+              <i class="ti ti-alert-circle"></i>
+              {{ errorMessage }}
+            </div>
+          }
+
+          <!-- Profile Form -->
+          <form
+            class="profile-form"
+            [formGroup]="profileForm"
+            (ngSubmit)="saveProfile()"
+          >
+
             <div class="form-grid">
 
+              <!-- Username -->
               <div class="form-group">
-                <label>Username</label>
+                <label for="profileUsername">Username</label>
+
                 <div class="input-wrapper">
                   <i class="ti ti-user"></i>
-                  <input type="text" [value]="profile.username" readonly>
+
+                  <input
+                    id="profileUsername"
+                    type="text"
+                    [value]="profile.username"
+                    readonly
+                  />
                 </div>
+
+                <small class="field-hint">
+                  Username cannot be changed.
+                </small>
               </div>
 
+              <!-- Email -->
               <div class="form-group">
-                <label>Email Address</label>
+                <label for="profileEmail">Email Address</label>
+
                 <div class="input-wrapper">
                   <i class="ti ti-mail"></i>
-                  <input type="email" [value]="profile.email" readonly>
+
+                  <input
+                    id="profileEmail"
+                    type="email"
+                    formControlName="email"
+                    [readOnly]="!isEditing || isSaving"
+                    autocomplete="email"
+                    placeholder="Enter your email address"
+                  />
                 </div>
+
+                @if (profileForm.controls.email.touched) {
+                  @if (profileForm.controls.email.hasError('required')) {
+                    <small class="field-error">
+                      Email address is required.
+                    </small>
+                  } @else if (profileForm.controls.email.hasError('email')) {
+                    <small class="field-error">
+                      Enter a valid email address.
+                    </small>
+                  } @else if (profileForm.controls.email.hasError('maxlength')) {
+                    <small class="field-error">
+                      Email must not exceed 150 characters.
+                    </small>
+                  }
+                }
               </div>
 
+              <!-- Age -->
               <div class="form-group">
-                <label>Age</label>
+                <label for="profileAge">Age</label>
+
                 <div class="input-wrapper">
                   <i class="ti ti-calendar"></i>
-                  <input type="text" [value]="profile.age" readonly>
+
+                  <input
+                    id="profileAge"
+                    type="number"
+                    formControlName="age"
+                    [readOnly]="!isEditing || isSaving"
+                    min="16"
+                    max="80"
+                    step="1"
+                  />
                 </div>
+
+                @if (profileForm.controls.age.touched) {
+                  @if (profileForm.controls.age.hasError('required')) {
+                    <small class="field-error">
+                      Age is required.
+                    </small>
+                  } @else if (
+                    profileForm.controls.age.hasError('min') ||
+                    profileForm.controls.age.hasError('max')
+                    ) {
+                    <small class="field-error">
+                      Age must be between 16 and 80.
+                    </small>
+                  }
+                }
               </div>
 
+              <!-- Phone -->
               <div class="form-group">
-                <label>Phone Number</label>
+                <label for="profilePhone">Phone Number</label>
+
                 <div class="input-wrapper">
                   <i class="ti ti-phone"></i>
+
                   <input
+                    id="profilePhone"
                     type="tel"
-                    [value]="profile.phoneNumber || 'Not provided'"
-                    readonly
-                  >
+                    formControlName="phoneNumber"
+                    [readOnly]="!isEditing || isSaving"
+                    autocomplete="tel"
+                    placeholder="Enter your phone number"
+                  />
                 </div>
+
+                @if (
+                  profileForm.controls.phoneNumber.touched &&
+                  profileForm.controls.phoneNumber.hasError('pattern')
+                  ) {
+                  <small class="field-error">
+                    Phone must contain 7 to 15 digits.
+                  </small>
+                }
               </div>
 
+              <!-- Address -->
               <div class="form-group form-group--full">
-                <label>Address</label>
+                <label for="profileAddress">Address</label>
+
                 <div class="input-wrapper">
                   <i class="ti ti-home"></i>
+
                   <input
+                    id="profileAddress"
                     type="text"
-                    [value]="profile.address || 'Not provided'"
-                    readonly
-                  >
+                    formControlName="address"
+                    [readOnly]="!isEditing || isSaving"
+                    autocomplete="street-address"
+                    placeholder="Enter your address"
+                  />
                 </div>
+
+                @if (
+                  profileForm.controls.address.touched &&
+                  profileForm.controls.address.hasError('maxlength')
+                  ) {
+                  <small class="field-error">
+                    Address must not exceed 255 characters.
+                  </small>
+                }
               </div>
 
+              <!-- Roles -->
               <div class="form-group">
-                <label>Account Roles</label>
+                <label for="profileRoles">Account Roles</label>
+
                 <div class="input-wrapper">
                   <i class="ti ti-shield-check"></i>
+
                   <input
+                    id="profileRoles"
                     type="text"
                     [value]="profile.roles.join(', ')"
                     readonly
-                  >
+                  />
                 </div>
               </div>
 
+              <!-- Account Created -->
               <div class="form-group">
-                <label>Account Created</label>
+                <label for="profileCreated">Account Created</label>
+
                 <div class="input-wrapper">
                   <i class="ti ti-calendar-check"></i>
+
                   <input
+                    id="profileCreated"
                     type="text"
                     [value]="(profile.createdDate | date:'mediumDate') || 'Not available'"
                     readonly
-                  >
+                  />
                 </div>
               </div>
 
             </div>
+
+            <!-- Form Actions -->
+            <div class="profile-form__footer">
+
+              @if (!isEditing) {
+
+                <p>
+                  Your personal information is private and secure.
+                </p>
+
+                <button
+                  type="button"
+                  class="save-button"
+                  (click)="startEditing()"
+                >
+                  <i class="ti ti-edit"></i>
+                  Edit Profile
+                </button>
+
+              } @else {
+
+                <p>
+                  Review your changes before saving.
+                </p>
+
+                <div class="profile-form__actions">
+
+                  <button
+                    type="button"
+                    class="cancel-button"
+                    (click)="cancelEditing()"
+                    [disabled]="isSaving"
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    type="submit"
+                    class="save-button"
+                    [disabled]="isSaving || profileForm.invalid"
+                  >
+                    @if (isSaving) {
+                      <i class="ti ti-loader"></i>
+                      Saving...
+                    } @else {
+                      <i class="ti ti-device-floppy"></i>
+                      Save Changes
+                    }
+                  </button>
+
+                </div>
+
+              }
+
+            </div>
+
+          </form>
+
+        } @else if (errorMessage) {
+
+          <div class="profile-message profile-message--error">
+            <i class="ti ti-alert-circle"></i>
+            {{ errorMessage }}
           </div>
 
         }
 
       </section>
 
+      <!-- Profile Sidebar -->
       <aside class="profile-sidebar">
 
         <div class="profile-card account-card">
@@ -203,6 +391,7 @@
 
         </div>
 
+        <!-- Support -->
         <div class="profile-help-card">
           <div class="profile-help-card__icon">
             <i class="ti ti-headset"></i>
@@ -225,6 +414,7 @@
 
     </div>
 
+    <!-- Recent Orders -->
     <section class="recent-orders">
 
       <div class="recent-orders__header">
@@ -254,7 +444,7 @@
                 </div>
 
                 <div class="recent-order-card__details">
-                  <strong>{{ order.id }}</strong>
+                  <strong>{{ order.code }}</strong>
                   <span>{{ order.date | date:'mediumDate' }}</span>
                   <small>{{ getItemsCount(order) }} items</small>
                 </div>
@@ -274,7 +464,7 @@
 
               <div class="recent-order-card__total">
                 <span>Total Amount</span>
-                <strong>{{ order.total | number:'1.2-2' }} EGP</strong>
+                <strong>${{ order.total | number:'1.2-2' }}</strong>
               </div>
 
               <a

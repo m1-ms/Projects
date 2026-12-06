@@ -13,6 +13,13 @@ export interface SignUpRequest {
   address?: string;
 }
 
+export interface UserProfileUpdateRequest {
+  email: string;
+  age: number;
+  phoneNumber: string;
+  address: string;
+}
+
 export interface AuthResponse {
   tokenType: string;
   expiresInSeconds: number;

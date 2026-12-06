@@ -1,3 +1,4 @@
+
 package com.restaurant.management.repository;
 
 import com.restaurant.management.entity.RestaurantUser;
@@ -21,6 +22,8 @@ public interface RestaurantUserRepository
     boolean existsByUsernameIgnoreCase(String username);
 
     boolean existsByDetailsEmailIgnoreCase(String email);
+
+    boolean existsByDetailsEmailIgnoreCaseAndIdNot(String email, Long id);
 
     @Override
     @EntityGraph(attributePaths = "details")

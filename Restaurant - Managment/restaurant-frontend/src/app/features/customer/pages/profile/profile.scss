@@ -816,3 +816,118 @@
     }
   }
 }
+
+
+/* Profile Editing Actions */
+
+.profile-form__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.cancel-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 45px;
+  padding: 0 22px;
+  border: 1px solid #e9e5e1;
+  border-radius: 30px;
+  background: #fff;
+  color: var(--color-ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.save-button {
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+  }
+}
+
+/* Form Field Feedback */
+
+.field-hint {
+  display: block;
+  margin-top: 7px;
+  color: var(--color-muted);
+  font-size: 10px;
+}
+
+.field-error {
+  display: block;
+  margin-top: 7px;
+  color: #c0392b;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* Read-only Fields */
+
+.input-wrapper input:read-only {
+  background: #f8f7f5;
+  color: var(--color-muted);
+  cursor: default;
+}
+
+/* Editing Fields */
+
+.input-wrapper input:not(:read-only):not(:disabled) {
+  background: #fff;
+  border-color: #dcd5cf;
+
+  &:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(227, 36, 43, 0.08);
+  }
+}
+
+/* Disabled Inputs */
+
+.input-wrapper input:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* Loading Icon */
+
+.profile-form__footer .ti-loader,
+.profile-message .ti-loader {
+  animation: profile-spin 1s linear infinite;
+}
+
+@keyframes profile-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Responsive Form Actions */
+
+@media (max-width: 520px) {
+  .profile-form__actions {
+    width: 100%;
+    flex-direction: column-reverse;
+
+    button {
+      width: 100%;
+    }
+  }
+}

@@ -9,7 +9,7 @@ import {
   map,
   of,
   switchMap,
-  tap
+  tap,
 } from 'rxjs';
 
 import { API_CONFIG } from '../api.config';
@@ -19,7 +19,8 @@ import {
   AuthResponse,
   LoginRequest,
   SignUpRequest,
-  UserResponse
+  UserProfileUpdateRequest,
+  UserResponse,
 } from '../models/auth.model';
 
 type AuthUser = Pick<UserResponse, 'username' | 'roles'> | UserResponse;
@@ -31,7 +32,7 @@ interface CsrfTokenResponse {
 }
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AuthService {
 
@@ -93,6 +94,25 @@ export class AuthService {
     return this.http.get<ApiResponse<UserResponse>>(
       `${API_CONFIG.baseUrl}/users/me`
     ).pipe(
+      tap(response => {
+        if (response.success && response.data) {
+          this.currentUserSignal.set(response.data);
+        }
+      })
+    );
+  }
+
+  updateCurrentUser(
+    request: UserProfileUpdateRequest
+  ): Observable<ApiResponse<UserResponse>> {
+    return this.getCsrfToken().pipe(
+      switchMap(() =>
+        this.http.put<ApiResponse<UserResponse>>(
+          `${API_CONFIG.baseUrl}/users/me`,
+          request
+        )
+      ),
+
       tap(response => {
         if (response.success && response.data) {
           this.currentUserSignal.set(response.data);
