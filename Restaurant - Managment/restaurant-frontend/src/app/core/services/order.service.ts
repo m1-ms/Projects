@@ -21,9 +21,9 @@ export interface CreateOrderRequest {
   customerFullName: string;
   customerEmail: string;
   customerPhone: string;
-  city: string;
-  address: string;
-  notes?: string;
+  deliveryCity: string;
+  deliveryAddress: string;
+  deliveryNotes?: string;
   paymentMethod: 'Cash on Delivery' | 'Card on Delivery';
 }
 

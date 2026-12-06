@@ -1,9 +1,16 @@
-import { Component, inject } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  inject,
+} from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { finalize } from 'rxjs';
 
-import { OrderService, Order as ApiOrder } from '../../../../core/services/order.service';
+import {
+  OrderService,
+  Order as ApiOrder,
+} from '../../../../core/services/order.service';
 
 interface ConfirmationItem {
   id: number;
@@ -42,6 +49,7 @@ interface ConfirmationOrder {
 export class OrderConfirmation {
   private readonly route = inject(ActivatedRoute);
   private readonly orderService = inject(OrderService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   order: ConfirmationOrder | null = null;
   loading = true;
@@ -56,15 +64,22 @@ export class OrderConfirmation {
 
     if (!Number.isInteger(orderId) || orderId <= 0) {
       this.loading = false;
+      this.errorMessage = 'Invalid order ID.';
       return;
     }
 
     this.orderService.getMyOrder(orderId)
-      .pipe(finalize(() => this.loading = false))
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+          this.cdr.markForCheck();
+        }),
+      )
       .subscribe({
         next: response => {
           if (!response.success || !response.data) {
-            this.errorMessage = response.message || 'Order not found.';
+            this.errorMessage =
+              response.message || 'Order not found.';
             return;
           }
 
@@ -72,7 +87,8 @@ export class OrderConfirmation {
         },
         error: error => {
           this.errorMessage =
-            error?.error?.message || 'Unable to load this order.';
+            error?.error?.message ||
+            'Unable to load this order.';
         },
       });
   }
@@ -89,7 +105,7 @@ export class OrderConfirmation {
         address: order.deliveryAddress,
         notes: order.deliveryNotes,
       },
-      items: order.items.map(item => ({
+      items: (order.items ?? []).map(item => ({
         id: item.id,
         name: item.name,
         image: item.imagePath ||

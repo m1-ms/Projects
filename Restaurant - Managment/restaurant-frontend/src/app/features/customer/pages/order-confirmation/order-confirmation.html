@@ -1,4 +1,3 @@
-
 <section class="confirmation-page">
   <div class="container">
 
@@ -11,6 +10,7 @@
       <div class="order-not-found">
         <h1>Unable to Load Order</h1>
         <p>{{ errorMessage }}</p>
+
         <a routerLink="/orders" class="primary-button">
           Back to My Orders
         </a>
@@ -23,7 +23,7 @@
             <span>✓</span>
           </div>
 
-          <span class="eyebrow">ORDER COMPLETED</span>
+          <span class="eyebrow">ORDER PLACED</span>
 
           <h1>Thank You for Your Order!</h1>
 
@@ -151,7 +151,7 @@
           </div>
 
           <div class="payment-total">
-            <span>Total Paid</span>
+            <span>Order Total</span>
             <strong>${{ currentOrder.total.toFixed(2) }}</strong>
           </div>
         </div>

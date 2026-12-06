@@ -147,7 +147,7 @@
                 <span>Total Amount</span>
 
                 <strong class="order-total">
-                  {{ order.total | number:'1.2-2' }} EGP
+                  ${{ order.total | number:'1.2-2' }}
                 </strong>
               </div>
 
@@ -181,8 +181,7 @@
                   </div>
 
                   <strong class="order-product__price">
-                    {{ (item.price * item.quantity) | number:'1.2-2' }}
-                    EGP
+                    ${{ (item.price * item.quantity) | number:'1.2-2' }}
                   </strong>
 
                 </div>

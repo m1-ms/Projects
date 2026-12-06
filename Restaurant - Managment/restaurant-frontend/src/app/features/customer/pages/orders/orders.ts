@@ -1,4 +1,9 @@
-import { Component, OnInit, inject } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  inject,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { finalize } from 'rxjs';
@@ -38,6 +43,7 @@ interface OrderHistory {
 })
 export class Orders implements OnInit {
   private readonly orderService = inject(OrderService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   orders: OrderHistory[] = [];
   loading = true;
@@ -55,6 +61,7 @@ export class Orders implements OnInit {
       .pipe(
         finalize(() => {
           this.loading = false;
+          this.cdr.markForCheck();
         }),
       )
       .subscribe({

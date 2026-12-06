@@ -122,9 +122,9 @@ export class Checkout {
       customerFullName: this.customer.fullName.trim(),
       customerEmail: this.customer.email.trim(),
       customerPhone: this.customer.phone.trim(),
-      city: this.customer.city.trim(),
-      address: this.customer.address.trim(),
-      notes: this.customer.notes.trim() || undefined,
+      deliveryCity: this.customer.city.trim(),
+      deliveryAddress: this.customer.address.trim(),
+      deliveryNotes: this.customer.notes.trim() || undefined,
       paymentMethod: this.paymentMethod,
     };
 
