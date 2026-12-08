@@ -1,3 +1,4 @@
+
 import {
   ChangeDetectorRef,
   Component,
@@ -42,10 +43,18 @@ interface OrderHistory {
   styleUrl: './orders.scss',
 })
 export class Orders implements OnInit {
+
   private readonly orderService = inject(OrderService);
   private readonly cdr = inject(ChangeDetectorRef);
 
+  readonly pageSize = 10;
+
   orders: OrderHistory[] = [];
+
+  currentPage = 1;
+  totalPages = 0;
+  totalOrders = 0;
+
   loading = true;
   errorMessage = '';
 
@@ -53,11 +62,20 @@ export class Orders implements OnInit {
     this.loadOrders();
   }
 
-  loadOrders(): void {
+  loadOrders(page: number = this.currentPage): void {
+    if (
+      !Number.isInteger(page) ||
+      page < 1 ||
+      (this.totalPages > 0 && page > this.totalPages)
+    ) {
+      return;
+    }
+
     this.loading = true;
     this.errorMessage = '';
+    this.currentPage = page;
 
-    this.orderService.getMyOrders()
+    this.orderService.getMyOrders(page, this.pageSize)
       .pipe(
         finalize(() => {
           this.loading = false;
@@ -76,7 +94,12 @@ export class Orders implements OnInit {
           this.orders = response.data.content.map(order =>
             this.mapOrder(order),
           );
+
+          this.currentPage = response.data.page;
+          this.totalPages = response.data.totalPages;
+          this.totalOrders = response.data.totalElements;
         },
+
         error: error => {
           this.orders = [];
           this.errorMessage =
@@ -86,14 +109,28 @@ export class Orders implements OnInit {
       });
   }
 
+  goToPreviousPage(): void {
+    if (this.currentPage > 1 && !this.loading) {
+      this.loadOrders(this.currentPage - 1);
+    }
+  }
+
+  goToNextPage(): void {
+    if (this.currentPage < this.totalPages && !this.loading) {
+      this.loadOrders(this.currentPage + 1);
+    }
+  }
+
   private mapOrder(order: ApiOrder): OrderHistory {
     return {
       id: order.id,
       code: order.code,
       date: order.createdDate,
+
       customer: {
         city: order.deliveryCity,
       },
+
       items: (order.items ?? []).map(item => ({
         id: item.id,
         name: item.name,
@@ -103,6 +140,7 @@ export class Orders implements OnInit {
         selectedSize: item.selectedSize,
         price: item.unitPrice,
       })),
+
       total: order.totalPrice,
       paymentMethod: order.paymentMethod,
       status: order.status,

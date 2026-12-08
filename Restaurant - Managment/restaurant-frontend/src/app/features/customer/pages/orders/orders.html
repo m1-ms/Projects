@@ -1,4 +1,3 @@
-
 <section class="orders-page">
 
   <!-- Page Hero -->
@@ -77,8 +76,8 @@
           <h2>Order History</h2>
 
           <p>
-            You have {{ orders.length }}
-            {{ orders.length === 1 ? 'order' : 'orders' }}
+            You have {{ totalOrders }}
+            {{ totalOrders === 1 ? 'order' : 'orders' }}
           </p>
         </div>
 
@@ -213,6 +212,37 @@
         }
 
       </div>
+
+      <!-- Pagination -->
+      @if (totalPages > 1) {
+
+        <nav class="orders-pagination" aria-label="Orders pagination">
+
+          <button
+            type="button"
+            class="pagination-button"
+            (click)="goToPreviousPage()"
+            [disabled]="currentPage === 1 || loading"
+          >
+            Previous
+          </button>
+
+          <span class="pagination-info">
+            Page {{ currentPage }} of {{ totalPages }}
+          </span>
+
+          <button
+            type="button"
+            class="pagination-button"
+            (click)="goToNextPage()"
+            [disabled]="currentPage === totalPages || loading"
+          >
+            Next
+          </button>
+
+        </nav>
+
+      }
 
     }
 
