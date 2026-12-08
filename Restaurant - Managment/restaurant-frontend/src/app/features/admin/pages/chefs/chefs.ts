@@ -1,15 +1,21 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
+import { finalize } from 'rxjs';
 
-interface Chef {
-  id: number;
+import {
+  AdminChef,
+  AdminChefRequest,
+  AdminChefService,
+} from '../../../../core/services/admin-chef.service';
+
+interface ChefForm {
   name: string;
-  specialty: string;
-  experience: number;
-  email: string;
-  phone: string;
-  image: string;
-  status: 'Active' | 'Inactive';
+  specialization: string;
+  logoPath: string;
+  facebookLink: string;
+  twitterLink: string;
+  instagramLink: string;
 }
 
 @Component({
@@ -18,193 +24,243 @@ interface Chef {
   templateUrl: './chefs.html',
   styleUrl: './chefs.scss',
 })
-export class Chefs {
-  chefs: Chef[] = [
-    {
-      id: 1,
-      name: 'James Anderson',
-      specialty: 'Head Chef',
-      experience: 12,
-      email: 'james@stormrestaurant.com',
-      phone: '+20 100 111 2222',
-      image: 'https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=300',
-      status: 'Active',
-    },
-    {
-      id: 2,
-      name: 'Sophia Martinez',
-      specialty: 'Pastry Chef',
-      experience: 8,
-      email: 'sophia@stormrestaurant.com',
-      phone: '+20 100 222 3333',
-      image: 'https://images.unsplash.com/photo-1583394293214-28ded15ee548?w=300',
-      status: 'Active',
-    },
-    {
-      id: 3,
-      name: 'Daniel Roberts',
-      specialty: 'Pizza Chef',
-      experience: 6,
-      email: 'daniel@stormrestaurant.com',
-      phone: '+20 100 333 4444',
-      image: 'https://images.pexels.com/photos/3814446/pexels-photo-3814446.jpeg?auto=compress&cs=tinysrgb&w=800',
-      status: 'Inactive',
-    },
-    {
-      id: 4,
-      name: 'Olivia Wilson',
-      specialty: 'Sous Chef',
-      experience: 9,
-      email: 'olivia@stormrestaurant.com',
-      phone: '+20 100 444 5555',
-      image: 'https://images.unsplash.com/photo-1595257841889-eca2678454e2?w=300',
-      status: 'Active',
-    },
-  ];
+export class Chefs implements OnInit {
+  private readonly chefService = inject(AdminChefService);
+
+  readonly pageSize = 10;
+
+  chefs: AdminChef[] = [];
+
+  currentPage = 1;
+  totalPages = 0;
+  totalChefs = 0;
 
   searchTerm = '';
-  selectedStatus = 'All';
+
+  loading = false;
+  saving = false;
+  deletingChefId: number | null = null;
+
+  errorMessage = '';
+  successMessage = '';
 
   showModal = false;
   isEditing = false;
   editingId: number | null = null;
 
-  formData = this.getEmptyForm();
+  formData: ChefForm = this.getEmptyForm();
 
-  get totalChefs(): number {
-    return this.chefs.length;
+  ngOnInit(): void {
+    this.loadChefs();
   }
 
-  get activeChefs(): number {
-    return this.chefs.filter((chef) => chef.status === 'Active').length;
+  // Filter the currently loaded page.
+  get filteredChefs(): AdminChef[] {
+    const term = this.searchTerm.trim().toLowerCase();
+
+    if (!term) {
+      return this.chefs;
+    }
+
+    return this.chefs.filter((chef) =>
+      chef.name.toLowerCase().includes(term) ||
+      chef.specialization.toLowerCase().includes(term),
+    );
   }
 
-  get inactiveChefs(): number {
-    return this.chefs.filter((chef) => chef.status === 'Inactive').length;
-  }
-
-  get filteredChefs(): Chef[] {
-    const term = this.searchTerm.toLowerCase().trim();
-
-    return this.chefs.filter((chef) => {
-      const matchesSearch =
-        chef.name.toLowerCase().includes(term) ||
-        chef.specialty.toLowerCase().includes(term) ||
-        chef.email.toLowerCase().includes(term);
-
-      const matchesStatus =
-        this.selectedStatus === 'All' ||
-        chef.status === this.selectedStatus;
-
-      return matchesSearch && matchesStatus;
-    });
-  }
-
-  private getEmptyForm() {
+  getEmptyForm(): ChefForm {
     return {
       name: '',
-      specialty: '',
-      experience: 1,
-      email: '',
-      phone: '',
-      image: '',
-      status: 'Active' as 'Active' | 'Inactive',
+      specialization: '',
+      logoPath: '',
+      facebookLink: '',
+      twitterLink: '',
+      instagramLink: '',
     };
   }
 
+  // Load chefs from the backend.
+  loadChefs(page = this.currentPage): void {
+    if (this.loading || page < 1) {
+      return;
+    }
+
+    this.loading = true;
+    this.errorMessage = '';
+
+    this.chefService
+      .getChefs(page, this.pageSize)
+      .pipe(finalize(() => (this.loading = false)))
+      .subscribe({
+        next: (response) => {
+          this.chefs = response.data.content ?? [];
+          this.currentPage = response.data.page;
+          this.totalPages = response.data.totalPages;
+          this.totalChefs = response.data.totalElements;
+        },
+        error: (error: HttpErrorResponse) => {
+          this.chefs = [];
+          this.totalPages = 0;
+          this.totalChefs = 0;
+          this.errorMessage =
+            error.error?.message || 'Unable to load chefs. Please try again.';
+        },
+      });
+  }
+
+  // Pagination.
+  goToPreviousPage(): void {
+    if (!this.loading && this.currentPage > 1) {
+      this.loadChefs(this.currentPage - 1);
+    }
+  }
+
+  goToNextPage(): void {
+    if (!this.loading && this.currentPage < this.totalPages) {
+      this.loadChefs(this.currentPage + 1);
+    }
+  }
+
+  // Open create modal.
   openAddModal(): void {
     this.isEditing = false;
     this.editingId = null;
     this.formData = this.getEmptyForm();
+    this.errorMessage = '';
     this.showModal = true;
   }
 
-  openEditModal(chef: Chef): void {
+  // Open edit modal.
+  openEditModal(chef: AdminChef): void {
     this.isEditing = true;
     this.editingId = chef.id;
+
     this.formData = {
       name: chef.name,
-      specialty: chef.specialty,
-      experience: chef.experience,
-      email: chef.email,
-      phone: chef.phone,
-      image: chef.image,
-      status: chef.status,
+      specialization: chef.specialization,
+      logoPath: chef.logoPath ?? '',
+      facebookLink: chef.facebookLink ?? '',
+      twitterLink: chef.twitterLink ?? '',
+      instagramLink: chef.instagramLink ?? '',
     };
+
+    this.errorMessage = '';
     this.showModal = true;
   }
 
   closeModal(): void {
+    if (this.saving) {
+      return;
+    }
+
     this.showModal = false;
     this.formData = this.getEmptyForm();
   }
 
+  // Save a new chef or update an existing one.
   saveChef(): void {
     const name = this.formData.name.trim();
-    const specialty = this.formData.specialty.trim();
-    const email = this.formData.email.trim();
+    const specialization = this.formData.specialization.trim();
 
-    if (
-      !name ||
-      !specialty ||
-      !email ||
-      !this.formData.phone.trim() ||
-      !this.formData.image.trim() ||
-      this.formData.experience < 1
-    ) {
+    if (!name || !specialization || this.saving) {
       return;
     }
 
-    const duplicate = this.chefs.some(
-      (chef) =>
-        chef.name.toLowerCase() === name.toLowerCase() &&
-        chef.id !== this.editingId,
-    );
+    const request: AdminChefRequest = {
+      name,
+      specialization,
+      logoPath: this.cleanValue(this.formData.logoPath),
+      facebookLink: this.cleanValue(this.formData.facebookLink),
+      twitterLink: this.cleanValue(this.formData.twitterLink),
+      instagramLink: this.cleanValue(this.formData.instagramLink),
+    };
 
-    if (duplicate) {
-      alert('A chef with this name already exists.');
+    const wasEditing = this.isEditing;
+    const editingId = this.editingId;
+
+    if (wasEditing && editingId === null) {
       return;
     }
 
-    if (this.isEditing && this.editingId !== null) {
-      this.chefs = this.chefs.map((chef) =>
-        chef.id === this.editingId
-          ? { ...this.formData, id: chef.id, name, specialty, email }
-          : chef,
-      );
-    } else {
-      const newChef: Chef = {
-        ...this.formData,
-        id: this.chefs.length
-          ? Math.max(...this.chefs.map((chef) => chef.id)) + 1
-          : 1,
-        name,
-        specialty,
-        email,
-      };
+    this.saving = true;
+    this.errorMessage = '';
+    this.successMessage = '';
 
-      this.chefs = [...this.chefs, newChef];
-    }
+    const saveRequest = wasEditing
+      ? this.chefService.updateChef({
+        ...request,
+        id: editingId!,
+      })
+      : this.chefService.createChef(request);
 
-    this.closeModal();
+    saveRequest
+      .pipe(finalize(() => (this.saving = false)))
+      .subscribe({
+        next: (response) => {
+          this.successMessage =
+            response.message ||
+            (wasEditing
+              ? 'Chef updated successfully.'
+              : 'Chef created successfully.');
+
+          this.showModal = false;
+          this.formData = this.getEmptyForm();
+
+          const targetPage = wasEditing
+            ? this.currentPage
+            : Math.max(1, Math.ceil((this.totalChefs + 1) / this.pageSize));
+
+          this.loadChefs(targetPage);
+        },
+        error: (error: HttpErrorResponse) => {
+          this.errorMessage =
+            error.error?.message || 'Unable to save chef. Please try again.';
+        },
+      });
   }
 
+  // Delete a chef.
   deleteChef(id: number): void {
-    const confirmed = confirm('Are you sure you want to delete this chef?');
+    if (this.deletingChefId !== null) {
+      return;
+    }
 
-    if (!confirmed) return;
+    const confirmed = confirm(
+      'Are you sure you want to delete this chef?',
+    );
 
-    this.chefs = this.chefs.filter((chef) => chef.id !== id);
+    if (!confirmed) {
+      return;
+    }
+
+    this.deletingChefId = id;
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    const targetPage =
+      this.chefs.length === 1 && this.currentPage > 1
+        ? this.currentPage - 1
+        : this.currentPage;
+
+    this.chefService
+      .deleteChef(id)
+      .pipe(finalize(() => (this.deletingChefId = null)))
+      .subscribe({
+        next: (response) => {
+          this.successMessage =
+            response.message || 'Chef deleted successfully.';
+
+          this.loadChefs(targetPage);
+        },
+        error: (error: HttpErrorResponse) => {
+          this.errorMessage =
+            error.error?.message || 'Unable to delete chef. Please try again.';
+        },
+      });
   }
 
-  toggleStatus(chef: Chef): void {
-    this.chefs = this.chefs.map((item) =>
-      item.id === chef.id
-        ? {
-          ...item,
-          status: item.status === 'Active' ? 'Inactive' : 'Active',
-        }
-        : item,
-    );
+  private cleanValue(value: string): string | null {
+    const cleaned = value.trim();
+    return cleaned ? cleaned : null;
   }
 }

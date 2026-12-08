@@ -1,4 +1,6 @@
 <section class="management-page">
+
+  <!-- Page Header -->
   <div class="page-header">
     <div>
       <span class="page-eyebrow">TEAM MANAGEMENT</span>
@@ -6,12 +8,32 @@
       <p>Manage your restaurant chefs and their information.</p>
     </div>
 
-    <button class="primary-button" (click)="openAddModal()">
-      <span>+</span> Add New Chef
+    <button
+      class="primary-button"
+      type="button"
+      (click)="openAddModal()"
+    >
+      <span>+</span>
+      Add New Chef
     </button>
   </div>
 
+  <!-- Feedback Messages -->
+  @if (successMessage) {
+    <div class="chef-message success-message">
+      {{ successMessage }}
+    </div>
+  }
+
+  @if (errorMessage && !showModal) {
+    <div class="chef-message error-message">
+      {{ errorMessage }}
+    </div>
+  }
+
+  <!-- Statistics -->
   <div class="stats-grid">
+
     <div class="stat-card">
       <div class="stat-icon total-icon">♟</div>
       <div>
@@ -23,21 +45,24 @@
     <div class="stat-card">
       <div class="stat-icon active-icon">✓</div>
       <div>
-        <span>Active Chefs</span>
-        <h2>{{ activeChefs }}</h2>
+        <span>Current Page</span>
+        <h2>{{ currentPage }}</h2>
       </div>
     </div>
 
     <div class="stat-card">
-      <div class="stat-icon inactive-icon">−</div>
+      <div class="stat-icon inactive-icon">▤</div>
       <div>
-        <span>Inactive Chefs</span>
-        <h2>{{ inactiveChefs }}</h2>
+        <span>Pages</span>
+        <h2>{{ totalPages }}</h2>
       </div>
     </div>
+
   </div>
 
+  <!-- Chefs Table -->
   <div class="table-card">
+
     <div class="table-toolbar">
       <div>
         <h2>All Chefs</h2>
@@ -47,15 +72,9 @@
       <div class="filters">
         <input
           type="search"
-          placeholder="Search chefs..."
+          placeholder="Search by name or specialty..."
           [(ngModel)]="searchTerm"
         />
-
-        <select [(ngModel)]="selectedStatus">
-          <option value="All">All Status</option>
-          <option value="Active">Active</option>
-          <option value="Inactive">Inactive</option>
-        </select>
       </div>
     </div>
 
@@ -64,185 +83,332 @@
         <thead>
         <tr>
           <th>CHEF</th>
-          <th>SPECIALTY</th>
-          <th>EXPERIENCE</th>
-          <th>CONTACT</th>
-          <th>STATUS</th>
+          <th>SPECIALIZATION</th>
+          <th>SOCIAL LINKS</th>
           <th>ACTIONS</th>
         </tr>
         </thead>
 
         <tbody>
-          @for (chef of filteredChefs; track chef.id) {
+
+          @if (loading) {
             <tr>
-              <td>
-                <div class="chef-cell">
-                  <img [src]="chef.image" [alt]="chef.name" />
-                  <div>
-                    <strong>{{ chef.name }}</strong>
-                    <span>{{ chef.email }}</span>
-                  </div>
-                </div>
-              </td>
-
-              <td>
-                <span class="specialty">{{ chef.specialty }}</span>
-              </td>
-
-              <td>{{ chef.experience }} Years</td>
-
-              <td>{{ chef.phone }}</td>
-
-              <td>
-                <button
-                  class="status-badge"
-                  [class.active]="chef.status === 'Active'"
-                  [class.inactive]="chef.status === 'Inactive'"
-                  (click)="toggleStatus(chef)"
-                >
-                  {{ chef.status }}
-                </button>
-              </td>
-
-              <td>
-                <div class="action-buttons">
-                  <button
-                    class="edit-button"
-                    title="Edit Chef"
-                    (click)="openEditModal(chef)"
-                  >
-                    Edit
-                  </button>
-
-                  <button
-                    class="delete-button"
-                    title="Delete Chef"
-                    (click)="deleteChef(chef.id)"
-                  >
-                    Delete
-                  </button>
-                </div>
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="6">
+              <td colspan="4">
                 <div class="empty-state">
-                  <span>♟</span>
-                  <h3>No chefs found</h3>
-                  <p>Try changing your search or add a new chef.</p>
+                  <h3>Loading Chefs...</h3>
+                  <p>Please wait while chefs are retrieved.</p>
                 </div>
               </td>
             </tr>
+          } @else {
+
+            @for (chef of filteredChefs; track chef.id) {
+              <tr>
+
+                <!-- Chef Information -->
+                <td>
+                  <div class="chef-cell">
+
+                    @if (chef.logoPath) {
+                      <img
+                        [src]="chef.logoPath"
+                        [alt]="chef.name"
+                      />
+                    } @else {
+                      <div class="chef-image-placeholder">
+                        {{ chef.name.charAt(0).toUpperCase() }}
+                      </div>
+                    }
+
+                    <div>
+                      <strong>{{ chef.name }}</strong>
+                      <span>Chef #{{ chef.id }}</span>
+                    </div>
+
+                  </div>
+                </td>
+
+                <!-- Specialization -->
+                <td>
+                  <span class="specialty">
+                    {{ chef.specialization }}
+                  </span>
+                </td>
+
+                <!-- Social Links -->
+                <td>
+                  <div class="chef-social-links">
+
+                    @if (chef.facebookLink) {
+                      <a
+                        [href]="chef.facebookLink"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Facebook"
+                      >
+                        Facebook
+                      </a>
+                    }
+
+                    @if (chef.twitterLink) {
+                      <a
+                        [href]="chef.twitterLink"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Twitter"
+                      >
+                        Twitter
+                      </a>
+                    }
+
+                    @if (chef.instagramLink) {
+                      <a
+                        [href]="chef.instagramLink"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="Instagram"
+                      >
+                        Instagram
+                      </a>
+                    }
+
+                    @if (
+                      !chef.facebookLink &&
+                      !chef.twitterLink &&
+                      !chef.instagramLink
+                      ) {
+                      <span class="no-social-links">No links</span>
+                    }
+
+                  </div>
+                </td>
+
+                <!-- Actions -->
+                <td>
+                  <div class="action-buttons">
+
+                    <button
+                      class="edit-button"
+                      type="button"
+                      title="Edit Chef"
+                      [disabled]="deletingChefId === chef.id"
+                      (click)="openEditModal(chef)"
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      class="delete-button"
+                      type="button"
+                      title="Delete Chef"
+                      [disabled]="deletingChefId === chef.id"
+                      (click)="deleteChef(chef.id)"
+                    >
+                      {{ deletingChefId === chef.id ? 'Deleting...' : 'Delete' }}
+                    </button>
+
+                  </div>
+                </td>
+
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4">
+                  <div class="empty-state">
+                    <span>♟</span>
+                    <h3>No Chefs Found</h3>
+                    <p>Try changing your search or add a new chef.</p>
+                  </div>
+                </td>
+              </tr>
+            }
+
           }
+
         </tbody>
       </table>
     </div>
 
+    <!-- Table Footer -->
     <div class="table-footer">
-      Showing {{ filteredChefs.length }} of {{ totalChefs }} chefs
+      Showing {{ filteredChefs.length }} chefs on this page
+      of {{ totalChefs }} total chefs
     </div>
+
+    <!-- Pagination -->
+    <div class="chefs-pagination">
+
+      <button
+        class="pagination-button"
+        type="button"
+        (click)="goToPreviousPage()"
+        [disabled]="loading || currentPage <= 1"
+      >
+        Previous
+      </button>
+
+      <span class="pagination-info">
+        Page {{ currentPage }} of {{ totalPages || 1 }}
+      </span>
+
+      <button
+        class="pagination-button"
+        type="button"
+        (click)="goToNextPage()"
+        [disabled]="loading || currentPage >= totalPages"
+      >
+        Next
+      </button>
+
+    </div>
+
   </div>
 </section>
 
+<!-- Add / Edit Chef Modal -->
 @if (showModal) {
-  <div class="modal-overlay" (click)="closeModal()">
+  <div
+    class="modal-overlay"
+    (click)="closeModal()"
+  >
     <div
       class="chef-modal"
       (click)="$event.stopPropagation()"
     >
+
+      <!-- Modal Header -->
       <div class="modal-header">
         <div>
           <span class="page-eyebrow">TEAM DETAILS</span>
-          <h2>{{ isEditing ? 'Edit Chef' : 'Add New Chef' }}</h2>
+
+          <h2>
+            {{ isEditing ? 'Edit Chef' : 'Add New Chef' }}
+          </h2>
+
           <p>Enter the chef information below.</p>
         </div>
 
-        <button class="close-button" (click)="closeModal()">×</button>
+        <button
+          class="close-button"
+          type="button"
+          (click)="closeModal()"
+          [disabled]="saving"
+        >
+          ×
+        </button>
       </div>
 
-      <form #chefForm="ngForm" (ngSubmit)="saveChef()">
+      <!-- Modal Error -->
+      @if (errorMessage) {
+        <div class="chef-message error-message">
+          {{ errorMessage }}
+        </div>
+      }
+
+      <!-- Chef Form -->
+      <form
+        #chefForm="ngForm"
+        (ngSubmit)="saveChef()"
+      >
+
         <div class="form-grid">
+
+          <!-- Name -->
           <div class="form-group">
-            <label>Full Name *</label>
+            <label for="chefName">Full Name *</label>
+
             <input
+              id="chefName"
               type="text"
               name="name"
               [(ngModel)]="formData.name"
               placeholder="Enter chef name"
               required
+              maxlength="100"
             />
           </div>
 
+          <!-- Specialization -->
           <div class="form-group">
-            <label>Specialty *</label>
+            <label for="chefSpecialization">Specialization *</label>
+
             <input
+              id="chefSpecialization"
               type="text"
-              name="specialty"
-              [(ngModel)]="formData.specialty"
+              name="specialization"
+              [(ngModel)]="formData.specialization"
               placeholder="e.g. Head Chef"
               required
+              maxlength="100"
             />
           </div>
 
-          <div class="form-group">
-            <label>Years of Experience *</label>
+          <!-- Logo Path -->
+          <div class="form-group full-width">
+            <label for="chefLogoPath">Profile Image Path</label>
+
             <input
-              type="number"
-              name="experience"
-              [(ngModel)]="formData.experience"
-              min="1"
-              required
+              id="chefLogoPath"
+              type="text"
+              name="logoPath"
+              [(ngModel)]="formData.logoPath"
+              placeholder="Enter image path"
+              maxlength="255"
             />
           </div>
 
+          <!-- Facebook -->
           <div class="form-group">
-            <label>Email Address *</label>
-            <input
-              type="email"
-              name="email"
-              [(ngModel)]="formData.email"
-              placeholder="chef@example.com"
-              required
-            />
-          </div>
+            <label for="chefFacebook">Facebook Link</label>
 
-          <div class="form-group">
-            <label>Phone Number *</label>
             <input
-              type="tel"
-              name="phone"
-              [(ngModel)]="formData.phone"
-              placeholder="+20 100 000 0000"
-              required
-            />
-          </div>
-
-          <div class="form-group">
-            <label>Profile Image URL *</label>
-            <input
+              id="chefFacebook"
               type="url"
-              name="image"
-              [(ngModel)]="formData.image"
-              placeholder="https://example.com/image.jpg"
-              required
+              name="facebookLink"
+              [(ngModel)]="formData.facebookLink"
+              placeholder="https://facebook.com/..."
+              pattern="https?://.+"
             />
           </div>
 
+          <!-- Twitter -->
           <div class="form-group">
-            <label>Status</label>
-            <select name="status" [(ngModel)]="formData.status">
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
-            </select>
+            <label for="chefTwitter">Twitter Link</label>
+
+            <input
+              id="chefTwitter"
+              type="url"
+              name="twitterLink"
+              [(ngModel)]="formData.twitterLink"
+              placeholder="https://twitter.com/..."
+              pattern="https?://.+"
+            />
           </div>
+
+          <!-- Instagram -->
+          <div class="form-group full-width">
+            <label for="chefInstagram">Instagram Link</label>
+
+            <input
+              id="chefInstagram"
+              type="url"
+              name="instagramLink"
+              [(ngModel)]="formData.instagramLink"
+              placeholder="https://instagram.com/..."
+              pattern="https?://.+"
+            />
+          </div>
+
         </div>
 
+        <!-- Modal Actions -->
         <div class="modal-actions">
+
           <button
             type="button"
             class="cancel-button"
             (click)="closeModal()"
+            [disabled]="saving"
           >
             Cancel
           </button>
@@ -250,12 +416,21 @@
           <button
             type="submit"
             class="primary-button"
-            [disabled]="!chefForm.valid"
+            [disabled]="!chefForm.valid || saving"
           >
-            {{ isEditing ? 'Save Changes' : 'Add Chef' }}
+            {{
+              saving
+                ? 'Saving...'
+                : isEditing
+                  ? 'Save Changes'
+                  : 'Add Chef'
+            }}
           </button>
+
         </div>
+
       </form>
+
     </div>
   </div>
 }
