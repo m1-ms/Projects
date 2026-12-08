@@ -8,11 +8,29 @@
       <p>Organize and manage your restaurant product categories.</p>
     </div>
 
-    <button class="add-button" (click)="openAddModal()">
+    <button
+      type="button"
+      class="add-button"
+      (click)="openAddModal()"
+      [disabled]="loading"
+    >
       <span>+</span>
       Add New Category
     </button>
   </div>
+
+  <!-- Feedback Messages -->
+  @if (successMessage) {
+    <div class="category-message category-message--success" role="status">
+      {{ successMessage }}
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="category-message category-message--error" role="alert">
+      {{ errorMessage }}
+    </div>
+  }
 
   <!-- Statistics -->
   <div class="stats-grid">
@@ -21,35 +39,35 @@
       <div class="stat-icon stat-icon--primary">▦</div>
       <div>
         <span>Total Categories</span>
-        <h2>{{ categories.length }}</h2>
+        <h2>{{ totalCategories }}</h2>
         <small>All categories</small>
       </div>
     </div>
 
     <div class="stat-card">
-      <div class="stat-icon stat-icon--success">✓</div>
+      <div class="stat-icon stat-icon--success">★</div>
       <div>
-        <span>Active Categories</span>
-        <h2>{{ activeCategories }}</h2>
-        <small>Currently available</small>
+        <span>Popular Categories</span>
+        <h2>{{ popularCategories }}</h2>
+        <small>On current page</small>
       </div>
     </div>
 
     <div class="stat-card">
-      <div class="stat-icon stat-icon--warning">◷</div>
+      <div class="stat-icon stat-icon--warning">▤</div>
       <div>
-        <span>Inactive Categories</span>
-        <h2>{{ inactiveCategories }}</h2>
-        <small>Currently disabled</small>
+        <span>Current Page Records</span>
+        <h2>{{ currentPageCategories }}</h2>
+        <small>Categories displayed</small>
       </div>
     </div>
 
     <div class="stat-card">
-      <div class="stat-icon stat-icon--info">♧</div>
+      <div class="stat-icon stat-icon--info">#</div>
       <div>
-        <span>Total Products</span>
-        <h2>{{ totalProducts }}</h2>
-        <small>Across all categories</small>
+        <span>Total Pages</span>
+        <h2>{{ totalPages }}</h2>
+        <small>Available pages</small>
       </div>
     </div>
 
@@ -58,124 +76,255 @@
   <!-- Categories Content -->
   <section class="categories-content">
 
+    <!-- Content Header -->
     <div class="content-header">
+
       <div>
         <h2>All Categories</h2>
-        <p>Manage your restaurant categories and their availability.</p>
+        <p>Manage your restaurant categories and their information.</p>
       </div>
 
       <div class="search-box">
         <span>⌕</span>
+
         <input
-          type="text"
+          type="search"
           placeholder="Search categories..."
           [(ngModel)]="searchTerm"
+          (keyup.enter)="searchCategories()"
+          [disabled]="loading"
         />
+
+        <button
+          type="button"
+          class="search-action"
+          (click)="searchCategories()"
+          [disabled]="loading"
+        >
+          Search
+        </button>
+
+        <button
+          type="button"
+          class="clear-action"
+          (click)="clearSearch()"
+          [disabled]="loading || !searchTerm"
+        >
+          Clear
+        </button>
       </div>
+
     </div>
 
     <!-- Categories Table -->
     <div class="table-wrapper">
+
       <table>
+
         <thead>
         <tr>
           <th>Category</th>
-          <th>Description</th>
-          <th>Products</th>
-          <th>Status</th>
+          <th>Logo</th>
+          <th>Flag</th>
+          <th>Popularity</th>
           <th>Actions</th>
         </tr>
         </thead>
 
         <tbody>
-          @for (category of filteredCategories; track category.id) {
-            <tr>
-              <td>
-                <div class="category-info">
-                  <img
-                    [src]="category.image"
-                    [alt]="category.name"
-                  />
-                  <strong>{{ category.name }}</strong>
-                </div>
-              </td>
 
-              <td>
-                <span class="category-description">
-                  {{ category.description }}
-                </span>
-              </td>
+          @if (loading) {
 
-              <td>
-                <span class="products-count">
-                  {{ category.productsCount }} Products
-                </span>
-              </td>
-
-              <td>
-                <button
-                  class="status-badge"
-                  [class.status-badge--active]="category.status === 'Active'"
-                  [class.status-badge--inactive]="category.status === 'Inactive'"
-                  (click)="toggleStatus(category)"
-                  [title]="'Click to change status'"
-                >
-                  <span></span>
-                  {{ category.status }}
-                </button>
-              </td>
-
-              <td>
-                <div class="action-buttons">
-                  <button
-                    class="action-button edit-button"
-                    title="Edit category"
-                    (click)="openEditModal(category)"
-                  >
-                    ✎
-                  </button>
-
-                  <button
-                    class="action-button delete-button"
-                    title="Delete category"
-                    (click)="deleteCategory(category)"
-                  >
-                    ×
-                  </button>
-                </div>
-              </td>
-            </tr>
-          } @empty {
             <tr>
               <td colspan="5">
                 <div class="empty-state">
-                  <span>⌕</span>
-                  <h3>No Categories Found</h3>
-                  <p>Try another search term or add a new category.</p>
+                  <h3>Loading categories...</h3>
+                  <p>Please wait while categories are loaded.</p>
                 </div>
               </td>
             </tr>
+
+          } @else {
+
+            @for (category of categories; track category.id) {
+
+              <tr>
+
+                <!-- Category -->
+                <td>
+                  <div class="category-info">
+
+                    @if (category.imagePath) {
+                      <img
+                        [src]="category.imagePath"
+                        [alt]="category.name"
+                        loading="lazy"
+                      />
+                    } @else {
+                      <div class="category-image-placeholder">
+                        {{ category.logo }}
+                      </div>
+                    }
+
+                    <div class="category-name">
+                      <strong>{{ category.name }}</strong>
+                      <small>ID: {{ category.id }}</small>
+                    </div>
+
+                  </div>
+                </td>
+
+                <!-- Logo -->
+                <td>
+                  <span class="products-count">
+                    {{ category.logo }}
+                  </span>
+                </td>
+
+                <!-- Flag -->
+                <td>
+                  <span class="products-count">
+                    {{ category.flag }}
+                  </span>
+                </td>
+
+                <!-- Popularity -->
+                <td>
+                  <span
+                    class="status-badge"
+                    [class.status-badge--active]="category.popular"
+                    [class.status-badge--inactive]="!category.popular"
+                  >
+                    <span></span>
+                    {{ category.popular ? 'Popular' : 'Standard' }}
+                  </span>
+                </td>
+
+                <!-- Actions -->
+                <td>
+                  <div class="action-buttons">
+
+                    <button
+                      type="button"
+                      class="action-button edit-button"
+                      title="Edit category"
+                      (click)="openEditModal(category)"
+                      [disabled]="deletingCategoryId !== null"
+                    >
+                      ✎
+                    </button>
+
+                    <button
+                      type="button"
+                      class="action-button delete-button"
+                      title="Delete category"
+                      (click)="deleteCategory(category)"
+                      [disabled]="
+                        deletingCategoryId === category.id ||
+                        loading
+                      "
+                    >
+                      @if (deletingCategoryId === category.id) {
+                        ...
+                      } @else {
+                        ×
+                      }
+                    </button>
+
+                  </div>
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+                <td colspan="5">
+
+                  <div class="empty-state">
+                    <span>⌕</span>
+                    <h3>No Categories Found</h3>
+                    <p>
+                      Try another search term or add a new category.
+                    </p>
+                  </div>
+
+                </td>
+              </tr>
+
+            }
+
           }
+
         </tbody>
+
       </table>
+
     </div>
 
+    <!-- Table Footer -->
     <div class="table-footer">
-      Showing {{ filteredCategories.length }} of {{ categories.length }} categories
+      Showing {{ currentPageCategories }} categories
+      on page {{ currentPage }} of {{ totalPages }}.
+      Total: {{ totalCategories }} categories.
     </div>
+
+    <!-- Pagination -->
+    @if (totalPages > 1) {
+
+      <nav class="categories-pagination" aria-label="Categories pagination">
+
+        <button
+          type="button"
+          class="pagination-button"
+          (click)="goToPreviousPage()"
+          [disabled]="currentPage === 1 || loading"
+        >
+          Previous
+        </button>
+
+        <span class="pagination-info">
+          Page {{ currentPage }} of {{ totalPages }}
+        </span>
+
+        <button
+          type="button"
+          class="pagination-button"
+          (click)="goToNextPage()"
+          [disabled]="currentPage === totalPages || loading"
+        >
+          Next
+        </button>
+
+      </nav>
+
+    }
 
   </section>
 
   <!-- Add / Edit Modal -->
   @if (showModal) {
+
     <div class="modal-overlay" (click)="closeModal()">
 
-      <div class="category-modal" (click)="$event.stopPropagation()">
+      <div
+        class="category-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="categoryModalTitle"
+        (click)="$event.stopPropagation()"
+      >
 
+        <!-- Modal Header -->
         <div class="modal-header">
+
           <div>
             <span class="page-eyebrow">CATEGORY DETAILS</span>
-            <h2>{{ isEditing ? 'Edit Category' : 'Add New Category' }}</h2>
+
+            <h2 id="categoryModalTitle">
+              {{ isEditing ? 'Edit Category' : 'Add New Category' }}
+            </h2>
+
             <p>
               {{
                 isEditing
@@ -186,70 +335,128 @@
           </div>
 
           <button
-            class="modal-close"
             type="button"
+            class="modal-close"
             (click)="closeModal()"
+            [disabled]="saving"
+            aria-label="Close modal"
           >
             ×
           </button>
+
         </div>
 
-        <form #categoryForm="ngForm" (ngSubmit)="saveCategory()">
+        <!-- Category Form -->
+        <form
+          #categoryForm="ngForm"
+          (ngSubmit)="saveCategory()"
+        >
 
+          <!-- Name -->
           <div class="form-group">
-            <label for="categoryName">Category Name</label>
+
+            <label for="categoryName">
+              Category Name
+            </label>
+
             <input
               id="categoryName"
               type="text"
               name="name"
               [(ngModel)]="formData.name"
               placeholder="e.g. Burgers"
-              required
+              maxlength="100"
               minlength="2"
-            />
-          </div>
-
-          <div class="form-group">
-            <label for="categoryDescription">Description</label>
-            <textarea
-              id="categoryDescription"
-              name="description"
-              [(ngModel)]="formData.description"
-              placeholder="Write a short category description..."
-              rows="3"
               required
-            ></textarea>
+              [disabled]="saving"
+            />
+
           </div>
 
+          <!-- Logo -->
           <div class="form-group">
-            <label for="categoryImage">Image URL</label>
+
+            <label for="categoryLogo">
+              Category Logo
+            </label>
+
+            <input
+              id="categoryLogo"
+              type="text"
+              name="logo"
+              [(ngModel)]="formData.logo"
+              placeholder="e.g. burger-icon"
+              maxlength="100"
+              required
+              [disabled]="saving"
+            />
+
+          </div>
+
+          <!-- Flag -->
+          <div class="form-group">
+
+            <label for="categoryFlag">
+              Category Flag
+            </label>
+
+            <input
+              id="categoryFlag"
+              type="text"
+              name="flag"
+              [(ngModel)]="formData.flag"
+              placeholder="e.g. BURGER"
+              maxlength="50"
+              required
+              [disabled]="saving"
+            />
+
+          </div>
+
+          <!-- Image Path -->
+          <div class="form-group">
+
+            <label for="categoryImage">
+              Image URL
+            </label>
+
             <input
               id="categoryImage"
               type="url"
-              name="image"
-              [(ngModel)]="formData.image"
+              name="imagePath"
+              [(ngModel)]="formData.imagePath"
               placeholder="https://example.com/image.jpg"
-              required
+              maxlength="255"
+              [disabled]="saving"
             />
+
           </div>
 
-          <div class="form-group">
-            <label for="categoryStatus">Status</label>
-            <select
-              id="categoryStatus"
-              name="status"
-              [(ngModel)]="formData.status"
-            >
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
-            </select>
+          <!-- Popular -->
+          <div class="form-group form-group--checkbox">
+
+            <label for="categoryPopular">
+              <input
+                id="categoryPopular"
+                type="checkbox"
+                name="popular"
+                [(ngModel)]="formData.popular"
+                [disabled]="saving"
+              />
+
+              Mark as Popular Category
+            </label>
+
           </div>
 
+          <!-- Modal Actions -->
           <div class="modal-actions">
+
             <button
               type="button"
               class="cancel-button"
               (click)="closeModal()"
+              [disabled]="saving"
             >
               Cancel
             </button>
@@ -257,16 +464,23 @@
             <button
               type="submit"
               class="save-button"
-              [disabled]="!categoryForm.valid"
+              [disabled]="!categoryForm.valid || saving"
             >
-              {{ isEditing ? 'Save Changes' : 'Create Category' }}
+              @if (saving) {
+                Saving...
+              } @else {
+                {{ isEditing ? 'Save Changes' : 'Create Category' }}
+              }
             </button>
+
           </div>
 
         </form>
 
       </div>
+
     </div>
+
   }
 
 </div>

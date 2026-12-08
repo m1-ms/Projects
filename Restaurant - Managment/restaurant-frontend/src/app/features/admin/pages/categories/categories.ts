@@ -1,14 +1,19 @@
-import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import {
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  inject,
+} from '@angular/core';
 
-interface Category {
-  id: number;
-  name: string;
-  description: string;
-  image: string;
-  productsCount: number;
-  status: 'Active' | 'Inactive';
-}
+import { FormsModule } from '@angular/forms';
+import { finalize } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
+
+import {
+  AdminCategory,
+  AdminCategoryService,
+  CategoryRequest,
+} from '../../../../core/services/admin-category.service';
 
 @Component({
   selector: 'app-categories',
@@ -16,104 +21,158 @@ interface Category {
   templateUrl: './categories.html',
   styleUrl: './categories.scss',
 })
-export class Categories {
-  categories: Category[] = [
-    {
-      id: 1,
-      name: 'Burgers',
-      description: 'Delicious burgers made with fresh ingredients.',
-      image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=300',
-      productsCount: 12,
-      status: 'Active',
-    },
-    {
-      id: 2,
-      name: 'Pizza',
-      description: 'Freshly baked pizzas with authentic flavors.',
-      image: 'https://images.unsplash.com/photo- pizza-placeholder',
-      productsCount: 10,
-      status: 'Active',
-    },
-    {
-      id: 3,
-      name: 'Healthy Food',
-      description: 'Fresh salads and healthy meals.',
-      image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=300',
-      productsCount: 8,
-      status: 'Active',
-    },
-    {
-      id: 4,
-      name: 'Desserts',
-      description: 'Sweet treats and delicious desserts.',
-      image: 'https://images.unsplash.com/photo-1551024506-0bccd828d307?w=300',
-      productsCount: 15,
-      status: 'Active',
-    },
-    {
-      id: 5,
-      name: 'Drinks',
-      description: 'Refreshing cold and hot beverages.',
-      image: 'https://images.unsplash.com/photo-1544145945-f90425340c7e?w=300',
-      productsCount: 6,
-      status: 'Inactive',
-    },
-    {
-      id: 6,
-      name: 'Sandwiches',
-      description: 'Fresh sandwiches prepared daily.',
-      image: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=300',
-      productsCount: 4,
-      status: 'Active',
-    },
-  ];
+export class Categories implements OnInit {
+
+  private readonly categoryService = inject(AdminCategoryService);
+  private readonly cdr = inject(ChangeDetectorRef);
+
+  readonly pageSize = 10;
+
+  categories: AdminCategory[] = [];
+
+  currentPage = 1;
+  totalPages = 0;
+  totalCategories = 0;
 
   searchTerm = '';
+
+  loading = false;
+  saving = false;
+  deletingCategoryId: number | null = null;
+
+  errorMessage = '';
+  successMessage = '';
+
   showModal = false;
   isEditing = false;
   editingId: number | null = null;
 
   formData = this.getEmptyForm();
 
-  get activeCategories(): number {
+  ngOnInit(): void {
+    this.loadCategories();
+  }
+
+  get popularCategories(): number {
     return this.categories.filter(
-      (category) => category.status === 'Active',
+      category => category.popular,
     ).length;
   }
 
-  get inactiveCategories(): number {
-    return this.categories.filter(
-      (category) => category.status === 'Inactive',
-    ).length;
+  get currentPageCategories(): number {
+    return this.categories.length;
   }
 
-  get totalProducts(): number {
-    return this.categories.reduce(
-      (total, category) => total + category.productsCount,
-      0,
-    );
-  }
-
-  get filteredCategories(): Category[] {
-    const search = this.searchTerm.trim().toLowerCase();
-
-    if (!search) {
-      return this.categories;
+  loadCategories(page: number = this.currentPage): void {
+    if (
+      this.loading ||
+      !Number.isInteger(page) ||
+      page < 1 ||
+      (this.totalPages > 0 && page > this.totalPages)
+    ) {
+      return;
     }
 
-    return this.categories.filter(
-      (category) =>
-        category.name.toLowerCase().includes(search) ||
-        category.description.toLowerCase().includes(search),
-    );
+    this.loading = true;
+    this.errorMessage = '';
+
+    const key = this.searchTerm.trim();
+
+    const request = key
+      ? this.categoryService.searchCategories(
+        key,
+        page,
+        this.pageSize,
+      )
+      : this.categoryService.getCategories(
+        page,
+        this.pageSize,
+      );
+
+    request
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+          this.cdr.detectChanges();
+        }),
+      )
+      .subscribe({
+        next: response => {
+          if (!response.success || !response.data) {
+            this.categories = [];
+            this.totalCategories = 0;
+            this.totalPages = 0;
+
+            this.errorMessage =
+              response.message || 'Unable to load categories.';
+
+            return;
+          }
+
+          this.categories = response.data.content ?? [];
+          this.currentPage = response.data.page;
+          this.totalPages = response.data.totalPages;
+          this.totalCategories = response.data.totalElements;
+        },
+
+        error: (error: HttpErrorResponse) => {
+          this.categories = [];
+          this.totalCategories = 0;
+          this.totalPages = 0;
+
+          if (key && error.status === 404) {
+            this.errorMessage = '';
+            return;
+          }
+
+          this.errorMessage =
+            error.error?.message ||
+            'Something went wrong while loading categories.';
+        },
+      });
+  }
+
+  searchCategories(): void {
+    if (this.loading) return;
+
+    this.currentPage = 1;
+    this.totalPages = 0;
+
+    this.loadCategories(1);
+  }
+
+  clearSearch(): void {
+    if (this.loading) return;
+
+    this.searchTerm = '';
+    this.currentPage = 1;
+    this.totalPages = 0;
+
+    this.loadCategories(1);
+  }
+
+  goToPreviousPage(): void {
+    if (this.currentPage > 1 && !this.loading) {
+      this.loadCategories(this.currentPage - 1);
+    }
+  }
+
+  goToNextPage(): void {
+    if (
+      this.currentPage < this.totalPages &&
+      !this.loading
+    ) {
+      this.loadCategories(this.currentPage + 1);
+    }
   }
 
   private getEmptyForm() {
     return {
       name: '',
-      description: '',
-      image: '',
-      status: 'Active' as 'Active' | 'Inactive',
+      logo: '',
+      flag: '',
+      imagePath: '',
+      popular: false,
     };
   }
 
@@ -121,99 +180,149 @@ export class Categories {
     this.isEditing = false;
     this.editingId = null;
     this.formData = this.getEmptyForm();
+    this.errorMessage = '';
     this.showModal = true;
   }
 
-  openEditModal(category: Category): void {
+  openEditModal(category: AdminCategory): void {
     this.isEditing = true;
     this.editingId = category.id;
 
     this.formData = {
       name: category.name,
-      description: category.description,
-      image: category.image,
-      status: category.status,
+      logo: category.logo,
+      flag: category.flag,
+      imagePath: category.imagePath ?? '',
+      popular: category.popular,
     };
 
+    this.errorMessage = '';
     this.showModal = true;
   }
 
   closeModal(): void {
+    if (this.saving) return;
+
     this.showModal = false;
     this.formData = this.getEmptyForm();
     this.editingId = null;
+    this.errorMessage = '';
   }
 
   saveCategory(): void {
+    if (this.saving) return;
+
     const name = this.formData.name.trim();
-    const description = this.formData.description.trim();
-    const image = this.formData.image.trim();
+    const logo = this.formData.logo.trim();
+    const flag = this.formData.flag.trim();
+    const imagePath = this.formData.imagePath.trim();
 
-    if (!name || !description || !image) {
+    if (!name || !logo || !flag) {
+      this.errorMessage =
+        'Name, logo and flag are required.';
       return;
     }
 
-    const duplicate = this.categories.some(
-      (category) =>
-        category.name.toLowerCase() === name.toLowerCase() &&
-        category.id !== this.editingId,
-    );
+    const request: CategoryRequest = {
+      name,
+      logo,
+      flag,
+      imagePath,
+      popular: this.formData.popular,
+    };
 
-    if (duplicate) {
-      alert('A category with this name already exists.');
-      return;
-    }
+    this.saving = true;
+    this.errorMessage = '';
 
-    if (this.isEditing && this.editingId !== null) {
-      this.categories = this.categories.map((category) =>
-        category.id === this.editingId
-          ? {
-            ...category,
-            name,
-            description,
-            image,
-            status: this.formData.status,
+    const operation = this.isEditing && this.editingId !== null
+      ? this.categoryService.updateCategory({
+        ...request,
+        id: this.editingId,
+      })
+      : this.categoryService.createCategory(request);
+
+    operation
+      .pipe(
+        finalize(() => {
+          this.saving = false;
+          this.cdr.detectChanges();
+        }),
+      )
+      .subscribe({
+        next: response => {
+          if (!response.success || !response.data) {
+            this.errorMessage =
+              response.message || 'Unable to save category.';
+            return;
           }
-          : category,
-      );
-    } else {
-      const newCategory: Category = {
-        id: Math.max(0, ...this.categories.map((category) => category.id)) + 1,
-        name,
-        description,
-        image,
-        productsCount: 0,
-        status: this.formData.status,
-      };
 
-      this.categories = [newCategory, ...this.categories];
-    }
+          this.successMessage =
+            response.message || 'Category saved successfully.';
 
-    this.closeModal();
+          this.showModal = false;
+          this.formData = this.getEmptyForm();
+          this.editingId = null;
+
+          this.currentPage = 1;
+          this.totalPages = 0;
+
+          this.loadCategories(1);
+        },
+
+        error: error => {
+          this.errorMessage =
+            error?.error?.message ||
+            'Something went wrong while saving the category.';
+        },
+      });
   }
 
-  deleteCategory(category: Category): void {
+  deleteCategory(category: AdminCategory): void {
+    if (this.deletingCategoryId !== null || this.loading) {
+      return;
+    }
+
     const confirmed = confirm(
       `Are you sure you want to delete "${category.name}"?`,
     );
 
-    if (!confirmed) {
-      return;
-    }
+    if (!confirmed) return;
 
-    this.categories = this.categories.filter(
-      (item) => item.id !== category.id,
-    );
-  }
+    this.deletingCategoryId = category.id;
+    this.errorMessage = '';
+    this.successMessage = '';
 
-  toggleStatus(category: Category): void {
-    this.categories = this.categories.map((item) =>
-      item.id === category.id
-        ? {
-          ...item,
-          status: item.status === 'Active' ? 'Inactive' : 'Active',
-        }
-        : item,
-    );
+    this.categoryService.deleteCategory(category.id)
+      .pipe(
+        finalize(() => {
+          this.deletingCategoryId = null;
+          this.cdr.detectChanges();
+        }),
+      )
+      .subscribe({
+        next: response => {
+          if (!response.success) {
+            this.errorMessage =
+              response.message || 'Unable to delete category.';
+            return;
+          }
+
+          this.successMessage =
+            response.message || 'Category deleted successfully.';
+
+          const targetPage =
+            this.categories.length === 1 && this.currentPage > 1
+              ? this.currentPage - 1
+              : this.currentPage;
+
+          this.loadCategories(targetPage);
+        },
+
+        error: error => {
+          this.errorMessage =
+            error?.error?.message ||
+            'Something went wrong while deleting the category.';
+        },
+      });
   }
 }
