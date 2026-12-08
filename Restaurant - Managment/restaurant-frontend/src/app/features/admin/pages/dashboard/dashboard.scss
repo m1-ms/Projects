@@ -689,3 +689,162 @@
     gap: 5px;
   }
 }
+
+// Backend Dashboard Integration
+
+.dashboard-message {
+  padding: 16px 18px;
+  border: 1px solid #eeeae5;
+  border-radius: 10px;
+  background: #fff;
+  color: #716b65;
+  font-size: 12px;
+
+  button {
+    margin-left: 12px;
+    padding: 7px 12px;
+    border: none;
+    border-radius: 6px;
+    background: #e3242b;
+    color: #fff;
+    font-size: 11px;
+    cursor: pointer;
+  }
+}
+
+.error-message {
+  border-color: #f5d0cd;
+  background: #fff0ef;
+  color: #c13d3d;
+}
+
+// Statistics
+
+.stat-card__bottom {
+  color: #99928a;
+  font-size: 9px;
+}
+
+// Orders Summary
+
+.orders-summary-panel {
+  .orders-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 22px;
+
+    strong {
+      font-size: 32px;
+      font-weight: 600;
+    }
+
+    span {
+      color: #99928a;
+      font-size: 10px;
+    }
+  }
+}
+
+// Recent Products
+
+.popular-product__placeholder {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 9px;
+  background: #fff0ef;
+  color: #e3242b;
+  font-size: 20px;
+}
+
+// Recent Categories
+
+.recent-categories-list {
+  display: flex;
+  flex-direction: column;
+  margin-top: 18px;
+}
+
+.recent-category {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 0;
+  border-bottom: 1px solid #f1efec;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.recent-category__flag {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 9px;
+  background: #fff0ef;
+  color: #e3242b;
+  font-size: 17px;
+}
+
+.recent-category__info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+
+  strong {
+    overflow: hidden;
+    color: #292521;
+    font-size: 11px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  span {
+    color: #99928a;
+    font-size: 9px;
+  }
+}
+
+.recent-category__date {
+  color: #89837c;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+// Empty State
+
+.dashboard-empty-state {
+  padding: 28px 15px;
+  color: #99928a;
+  text-align: center;
+  font-size: 11px;
+}
+
+// Responsive
+
+@media (max-width: 650px) {
+  .recent-category {
+    gap: 9px;
+  }
+
+  .recent-category__flag {
+    width: 36px;
+    height: 36px;
+  }
+
+  .recent-category__date {
+    font-size: 8px;
+  }
+
+  .orders-summary-panel .orders-summary strong {
+    font-size: 27px;
+  }
+}

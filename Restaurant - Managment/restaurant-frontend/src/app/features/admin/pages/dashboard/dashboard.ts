@@ -1,30 +1,12 @@
-
-import { Component } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 
-interface DashboardStat {
-  title: string;
-  value: string;
-  change: string;
-  icon: string;
-  description: string;
-}
-
-interface RecentOrder {
-  id: string;
-  customer: string;
-  date: string;
-  amount: number;
-  status: 'Completed' | 'Pending' | 'Processing' | 'Cancelled';
-}
-
-interface PopularProduct {
-  name: string;
-  category: string;
-  sold: number;
-  revenue: number;
-  image: string;
-}
+import {
+  AdminDashboardData,
+  AdminDashboardService,
+} from '../../../../core/services/admin-dashboard.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -32,121 +14,116 @@ interface PopularProduct {
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
-export class Dashboard {
-  stats: DashboardStat[] = [
-    {
-      title: 'Total Revenue',
-      value: '$24,580',
-      change: '+12.8%',
-      icon: '$',
-      description: 'Compared to last month',
-    },
-    {
-      title: 'Total Orders',
-      value: '1,284',
-      change: '+8.2%',
-      icon: '▣',
-      description: 'Compared to last month',
-    },
-    {
-      title: 'Total Customers',
-      value: '856',
-      change: '+5.4%',
-      icon: '♙',
-      description: 'Compared to last month',
-    },
-    {
-      title: 'Total Products',
-      value: '48',
-      change: '+3 new',
-      icon: '♧',
-      description: 'Available in menu',
-    },
-  ];
+export class Dashboard implements OnInit {
+  private readonly dashboardService = inject(AdminDashboardService);
 
-  weeklySales = [
-    { day: 'Mon', amount: 45, label: '$1,250' },
-    { day: 'Tue', amount: 68, label: '$1,890' },
-    { day: 'Wed', amount: 52, label: '$1,450' },
-    { day: 'Thu', amount: 82, label: '$2,280' },
-    { day: 'Fri', amount: 62, label: '$1,720' },
-    { day: 'Sat', amount: 100, label: '$2,780' },
-    { day: 'Sun', amount: 76, label: '$2,110' },
-  ];
+  dashboard: AdminDashboardData | null = null;
 
-  orderDistribution = [
-    { status: 'Completed', count: 684, percentage: 53 },
-    { status: 'Processing', count: 320, percentage: 25 },
-    { status: 'Pending', count: 190, percentage: 15 },
-    { status: 'Cancelled', count: 90, percentage: 7 },
-  ];
+  loading = false;
+  errorMessage = '';
 
-  recentOrders: RecentOrder[] = [
-    {
-      id: 'STR-10245',
-      customer: 'James Wilson',
-      date: 'Nov 07, 2026',
-      amount: 48.50,
-      status: 'Completed',
-    },
-    {
-      id: 'STR-10244',
-      customer: 'Sarah Mitchell',
-      date: 'Nov 07, 2026',
-      amount: 32.99,
-      status: 'Processing',
-    },
-    {
-      id: 'STR-10243',
-      customer: 'Michael Brown',
-      date: 'Nov 06, 2026',
-      amount: 67.25,
-      status: 'Pending',
-    },
-    {
-      id: 'STR-10242',
-      customer: 'Emily Davis',
-      date: 'Nov 06, 2026',
-      amount: 25.00,
-      status: 'Completed',
-    },
-    {
-      id: 'STR-10241',
-      customer: 'Daniel Taylor',
-      date: 'Nov 05, 2026',
-      amount: 54.75,
-      status: 'Cancelled',
-    },
-  ];
+  ngOnInit(): void {
+    this.loadDashboard();
+  }
 
-  popularProducts: PopularProduct[] = [
-    {
-      name: 'Classic Beef Burger',
-      category: 'Burgers',
-      sold: 245,
-      revenue: 3182.55,
-      image:
-        'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=120&auto=format&fit=crop',
-    },
-    {
-      name: 'Italian Cheese Pizza',
-      category: 'Pizza',
-      sold: 189,
-      revenue: 2929.50,
-      image:
-        'https://images.unsplash.com/photo- pizza-placeholder',
-    },
-    {
-      name: 'Fresh Garden Salad',
-      category: 'Healthy Food',
-      sold: 156,
-      revenue: 1558.44,
-      image:
-        'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=120&auto=format&fit=crop',
-    },
-  ];
+  get stats() {
+    const totals = this.dashboard?.totals;
 
-  getStatusClass(status: string): string {
-    return status.toLowerCase();
+    return [
+      {
+        title: 'Total Categories',
+        value: totals?.categories ?? 0,
+        icon: '▤',
+        description: 'Restaurant categories',
+      },
+      {
+        title: 'Total Products',
+        value: totals?.products ?? 0,
+        icon: '♧',
+        description: 'Menu products',
+      },
+      {
+        title: 'Total Chefs',
+        value: totals?.chefs ?? 0,
+        icon: '♟',
+        description: 'Restaurant team',
+      },
+      {
+        title: 'Total Users',
+        value: totals?.users ?? 0,
+        icon: '♙',
+        description: 'Registered accounts',
+      },
+    ];
+  }
+
+  loadDashboard(): void {
+    if (this.loading) {
+      return;
+    }
+
+    this.loading = true;
+    this.errorMessage = '';
+
+    this.dashboardService
+      .getDashboard()
+      .pipe(finalize(() => (this.loading = false)))
+      .subscribe({
+        next: (response) => {
+          this.dashboard = response.data;
+        },
+        error: (error: HttpErrorResponse) => {
+          this.dashboard = null;
+          this.errorMessage =
+            error.error?.message ||
+            'Unable to load dashboard data. Please try again.';
+        },
+      });
+  }
+
+  get recentOrders() {
+    return this.dashboard?.recentOrders ?? [];
+  }
+
+  get recentProducts() {
+    return this.dashboard?.recentProducts ?? [];
+  }
+
+  get recentCategories() {
+    return this.dashboard?.recentCategories ?? [];
+  }
+
+  formatDate(value: string): string {
+    if (!value) {
+      return '—';
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+      return '—';
+    }
+
+    return new Intl.DateTimeFormat('en', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    }).format(date);
+  }
+
+  formatAmount(value: number): string {
+    return new Intl.NumberFormat('en', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(value ?? 0);
+  }
+
+  get todayLabel(): string {
+    return new Intl.DateTimeFormat('en', {
+      weekday: 'short',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    }).format(new Date());
   }
 }
