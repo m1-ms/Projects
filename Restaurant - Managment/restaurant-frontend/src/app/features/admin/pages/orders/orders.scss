@@ -588,3 +588,88 @@ table {
     width: 100%;
   }
 }
+
+// Admin Feedback Messages
+
+.admin-message {
+  margin-bottom: 18px;
+  padding: 13px 16px;
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.6;
+
+  &--error {
+    background: #fff0ef;
+    color: #c0392b;
+  }
+
+  &--success {
+    background: #eaf7ee;
+    color: #25834a;
+  }
+}
+
+// Loading
+
+.modal-loading {
+  padding: 40px 20px;
+  color: var(--color-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+// Pagination
+
+.orders-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 20px;
+  border-top: 1px solid #f1eeea;
+}
+
+.pagination-button {
+  min-width: 100px;
+  padding: 10px 17px;
+  border: 1px solid var(--color-primary);
+  border-radius: 25px;
+  background: #fff;
+  color: var(--color-primary);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover:not(:disabled) {
+    background: var(--color-primary);
+    color: #fff;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.pagination-info {
+  color: var(--color-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .orders-pagination {
+    gap: 10px;
+    padding: 15px 10px;
+  }
+
+  .pagination-button {
+    min-width: 85px;
+    padding: 9px 12px;
+  }
+
+  .pagination-info {
+    font-size: 11px;
+  }
+}

@@ -1,6 +1,20 @@
-import { Component } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  inject,
+} from '@angular/core';
+
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { finalize } from 'rxjs';
+
+import { AdminOrderService } from '../../../../core/services/admin-order.service';
+
+import {
+  Order as ApiOrder,
+  OrderStatus,
+} from '../../../../core/services/order.service';
 
 interface OrderItem {
   id: number;
@@ -8,7 +22,7 @@ interface OrderItem {
   price: number;
   quantity: number;
   image: string;
-  selectedSize?: string;
+  selectedSize: string | null;
 }
 
 interface CustomerDetails {
@@ -17,13 +31,12 @@ interface CustomerDetails {
   phone: string;
   city: string;
   address: string;
-  notes?: string;
+  notes: string | null;
 }
 
-type OrderStatus = 'Pending' | 'Processing' | 'Completed' | 'Cancelled';
-
-interface Order {
-  id: string;
+interface AdminOrder {
+  id: number;
+  code: string;
   date: string;
   customer: CustomerDetails;
   items: OrderItem[];
@@ -40,48 +53,68 @@ interface Order {
   templateUrl: './orders.html',
   styleUrl: './orders.scss',
 })
-export class Orders {
-  private readonly storageKey = 'storm_orders';
+export class Orders implements OnInit {
 
-  orders: Order[] = [];
+  private readonly adminOrderService = inject(AdminOrderService);
+  private readonly cdr = inject(ChangeDetectorRef);
+
+  readonly pageSize = 10;
+
+  orders: AdminOrder[] = [];
+
+  currentPage = 1;
+  totalPages = 0;
+  totalOrders = 0;
+
+  loading = false;
+  errorMessage = '';
+  successMessage = '';
+
   searchTerm = '';
   selectedStatus = 'All';
 
-  showDetailsModal = false;
-  selectedOrder: Order | null = null;
+  updatingOrderId: number | null = null;
 
-  constructor() {
+  showDetailsModal = false;
+  selectedOrder: AdminOrder | null = null;
+
+  detailsLoading = false;
+  detailsErrorMessage = '';
+
+  ngOnInit(): void {
     this.loadOrders();
   }
 
-  get totalOrders(): number {
-    return this.orders.length;
-  }
-
   get pendingOrders(): number {
-    return this.orders.filter((order) => order.status === 'Pending').length;
+    return this.orders.filter(
+      order => order.status === 'PENDING',
+    ).length;
   }
 
   get processingOrders(): number {
-    return this.orders.filter((order) => order.status === 'Processing').length;
+    return this.orders.filter(
+      order => order.status === 'PROCESSING',
+    ).length;
   }
 
   get completedOrders(): number {
-    return this.orders.filter((order) => order.status === 'Completed').length;
+    return this.orders.filter(
+      order => order.status === 'COMPLETED',
+    ).length;
   }
 
   get totalRevenue(): number {
     return this.orders
-      .filter((order) => order.status !== 'Cancelled')
+      .filter(order => order.status !== 'CANCELLED')
       .reduce((total, order) => total + order.total, 0);
   }
 
-  get filteredOrders(): Order[] {
+  get filteredOrders(): AdminOrder[] {
     const term = this.searchTerm.toLowerCase().trim();
 
-    return this.orders.filter((order) => {
+    return this.orders.filter(order => {
       const matchesSearch =
-        order.id.toLowerCase().includes(term) ||
+        order.code.toLowerCase().includes(term) ||
         order.customer.fullName.toLowerCase().includes(term) ||
         order.customer.email.toLowerCase().includes(term);
 
@@ -93,67 +126,242 @@ export class Orders {
     });
   }
 
-  loadOrders(): void {
-    try {
-      const savedOrders = localStorage.getItem(this.storageKey);
-      const parsedOrders = savedOrders
-        ? (JSON.parse(savedOrders) as Order[])
-        : [];
+  get firstItemIndex(): number {
+    return this.totalOrders === 0
+      ? 0
+      : (this.currentPage - 1) * this.pageSize + 1;
+  }
 
-      this.orders = parsedOrders.sort(
-        (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime(),
-      );
-    } catch {
-      this.orders = [];
+  get lastItemIndex(): number {
+    return Math.min(
+      this.currentPage * this.pageSize,
+      this.totalOrders,
+    );
+  }
+
+  loadOrders(page: number = this.currentPage): void {
+    if (
+      this.loading ||
+      !Number.isInteger(page) ||
+      page < 1 ||
+      (this.totalPages > 0 && page > this.totalPages)
+    ) {
+      return;
+    }
+
+    this.loading = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    this.adminOrderService.getAllOrders(page, this.pageSize)
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+          this.cdr.detectChanges();
+        }),
+      )
+      .subscribe({
+        next: response => {
+          if (!response.success || !response.data) {
+            this.orders = [];
+            this.totalOrders = 0;
+            this.totalPages = 0;
+
+            this.errorMessage =
+              response.message || 'Unable to load orders.';
+
+            return;
+          }
+
+          this.orders = response.data.content.map(order =>
+            this.mapOrder(order),
+          );
+
+          this.currentPage = response.data.page;
+          this.totalPages = response.data.totalPages;
+          this.totalOrders = response.data.totalElements;
+        },
+
+        error: error => {
+          this.orders = [];
+
+          this.errorMessage =
+            error?.error?.message ||
+            'Something went wrong while loading orders.';
+        },
+      });
+  }
+
+  goToPreviousPage(): void {
+    if (this.currentPage > 1 && !this.loading) {
+      this.loadOrders(this.currentPage - 1);
     }
   }
 
-  private saveOrders(): void {
-    localStorage.setItem(this.storageKey, JSON.stringify(this.orders));
+  goToNextPage(): void {
+    if (
+      this.currentPage < this.totalPages &&
+      !this.loading
+    ) {
+      this.loadOrders(this.currentPage + 1);
+    }
   }
 
   getStatusClass(status: OrderStatus): string {
     return status.toLowerCase();
   }
 
-  getItemsCount(order: Order): number {
-    return order.items.reduce((total, item) => total + item.quantity, 0);
+  getStatusLabel(status: OrderStatus): string {
+    return status.charAt(0) + status.slice(1).toLowerCase();
   }
 
-  updateStatus(order: Order, status: OrderStatus): void {
-    this.orders = this.orders.map((item) =>
-      item.id === order.id ? { ...item, status } : item,
-    );
+  getAvailableStatuses(status: OrderStatus): OrderStatus[] {
+    switch (status) {
+      case 'PENDING':
+        return ['PENDING', 'PROCESSING', 'CANCELLED'];
 
-    this.saveOrders();
+      case 'PROCESSING':
+        return ['PROCESSING', 'COMPLETED', 'CANCELLED'];
 
-    if (this.selectedOrder?.id === order.id) {
-      this.selectedOrder = { ...order, status };
+      case 'COMPLETED':
+        return ['COMPLETED'];
+
+      case 'CANCELLED':
+        return ['CANCELLED'];
     }
   }
 
-  openDetails(order: Order): void {
+  getItemsCount(order: AdminOrder): number {
+    return order.items.reduce(
+      (total, item) => total + item.quantity,
+      0,
+    );
+  }
+
+  openDetails(order: AdminOrder): void {
     this.selectedOrder = order;
     this.showDetailsModal = true;
+    this.detailsLoading = true;
+    this.detailsErrorMessage = '';
+
+    this.adminOrderService.getOrderById(order.id)
+      .pipe(
+        finalize(() => {
+          this.detailsLoading = false;
+          this.cdr.detectChanges();
+        }),
+      )
+      .subscribe({
+        next: response => {
+          if (!response.success || !response.data) {
+            this.detailsErrorMessage =
+              response.message || 'Unable to load order details.';
+
+            return;
+          }
+
+          this.selectedOrder = this.mapOrder(response.data);
+        },
+
+        error: error => {
+          this.detailsErrorMessage =
+            error?.error?.message ||
+            'Unable to load order details.';
+        },
+      });
   }
 
   closeDetails(): void {
     this.showDetailsModal = false;
     this.selectedOrder = null;
+    this.detailsLoading = false;
+    this.detailsErrorMessage = '';
   }
 
-  deleteOrder(orderId: string): void {
-    const confirmed = confirm(
-      'Are you sure you want to delete this order?',
-    );
-
-    if (!confirmed) return;
-
-    this.orders = this.orders.filter((order) => order.id !== orderId);
-    this.saveOrders();
-
-    if (this.selectedOrder?.id === orderId) {
-      this.closeDetails();
+  updateStatus(
+    order: AdminOrder,
+    status: OrderStatus,
+  ): void {
+    if (
+      status === order.status ||
+      this.updatingOrderId !== null ||
+      !this.getAvailableStatuses(order.status).includes(status)
+    ) {
+      return;
     }
+
+    this.updatingOrderId = order.id;
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    this.adminOrderService.updateOrderStatus(order.id, status)
+      .pipe(
+        finalize(() => {
+          this.updatingOrderId = null;
+          this.cdr.detectChanges();
+        }),
+      )
+      .subscribe({
+        next: response => {
+          if (!response.success || !response.data) {
+            this.errorMessage =
+              response.message || 'Unable to update order status.';
+
+            return;
+          }
+
+          const updatedOrder = this.mapOrder(response.data);
+
+          this.orders = this.orders.map(item =>
+            item.id === updatedOrder.id ? updatedOrder : item,
+          );
+
+          if (this.selectedOrder?.id === updatedOrder.id) {
+            this.selectedOrder = updatedOrder;
+          }
+
+          this.successMessage =
+            response.message || 'Order status updated successfully.';
+        },
+
+        error: error => {
+          this.errorMessage =
+            error?.error?.message ||
+            'Unable to update order status.';
+        },
+      });
+  }
+
+  private mapOrder(order: ApiOrder): AdminOrder {
+    return {
+      id: order.id,
+      code: order.code,
+      date: order.createdDate,
+
+      customer: {
+        fullName: order.customerFullName,
+        email: order.customerEmail,
+        phone: order.customerPhone,
+        city: order.deliveryCity,
+        address: order.deliveryAddress,
+        notes: order.deliveryNotes,
+      },
+
+      items: (order.items ?? []).map(item => ({
+        id: item.id,
+        name: item.name,
+        price: item.unitPrice,
+        quantity: item.quantity,
+        image: item.imagePath ||
+          'https://images.unsplash.com/photo-1546549032-9571cd6b27df?w=700&auto=format&fit=crop&q=85',
+        selectedSize: item.selectedSize,
+      })),
+
+      subtotal: order.subtotal,
+      deliveryFee: order.deliveryFee,
+      total: order.totalPrice,
+      paymentMethod: order.paymentMethod,
+      status: order.status,
+    };
   }
 }

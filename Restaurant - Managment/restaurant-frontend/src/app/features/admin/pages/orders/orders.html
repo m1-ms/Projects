@@ -1,5 +1,6 @@
 <section class="management-page">
 
+  <!-- Page Header -->
   <div class="page-header">
     <div>
       <span class="page-eyebrow">ORDER MANAGEMENT</span>
@@ -8,6 +9,20 @@
     </div>
   </div>
 
+  <!-- Feedback Messages -->
+  @if (errorMessage) {
+    <div class="admin-message admin-message--error" role="alert">
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (successMessage) {
+    <div class="admin-message admin-message--success" role="status">
+      {{ successMessage }}
+    </div>
+  }
+
+  <!-- Statistics -->
   <div class="stats-grid">
 
     <div class="stat-card">
@@ -21,7 +36,7 @@
     <div class="stat-card">
       <div class="stat-icon pending-icon">◷</div>
       <div>
-        <span>Pending</span>
+        <span>Pending (Page)</span>
         <h2>{{ pendingOrders }}</h2>
       </div>
     </div>
@@ -29,7 +44,7 @@
     <div class="stat-card">
       <div class="stat-icon processing-icon">↻</div>
       <div>
-        <span>Processing</span>
+        <span>Processing (Page)</span>
         <h2>{{ processingOrders }}</h2>
       </div>
     </div>
@@ -37,7 +52,7 @@
     <div class="stat-card">
       <div class="stat-icon completed-icon">✓</div>
       <div>
-        <span>Completed</span>
+        <span>Completed (Page)</span>
         <h2>{{ completedOrders }}</h2>
       </div>
     </div>
@@ -45,22 +60,26 @@
     <div class="stat-card revenue-card">
       <div class="stat-icon revenue-icon">$</div>
       <div>
-        <span>Total Revenue</span>
+        <span>Revenue (Page)</span>
         <h2>${{ totalRevenue | number:'1.2-2' }}</h2>
       </div>
     </div>
 
   </div>
 
+  <!-- Orders Table -->
   <div class="table-card">
 
+    <!-- Toolbar -->
     <div class="table-toolbar">
       <div>
         <h2>All Orders</h2>
         <p>Review customer orders and update their status.</p>
+        <small>Search and status filters apply to the current page.</small>
       </div>
 
       <div class="filters">
+
         <input
           type="search"
           placeholder="Search order or customer..."
@@ -69,16 +88,20 @@
 
         <select [(ngModel)]="selectedStatus">
           <option value="All">All Status</option>
-          <option value="Pending">Pending</option>
-          <option value="Processing">Processing</option>
-          <option value="Completed">Completed</option>
-          <option value="Cancelled">Cancelled</option>
+          <option value="PENDING">Pending</option>
+          <option value="PROCESSING">Processing</option>
+          <option value="COMPLETED">Completed</option>
+          <option value="CANCELLED">Cancelled</option>
         </select>
+
       </div>
     </div>
 
+    <!-- Table -->
     <div class="table-wrapper">
+
       <table>
+
         <thead>
         <tr>
           <th>ORDER ID</th>
@@ -93,208 +116,352 @@
         </thead>
 
         <tbody>
-          @for (order of filteredOrders; track order.id) {
-            <tr>
-              <td>
-                <strong class="order-id">{{ order.id }}</strong>
-              </td>
 
-              <td>
-                <div class="customer-cell">
-                  <strong>{{ order.customer.fullName }}</strong>
-                  <span>{{ order.customer.email }}</span>
-                </div>
-              </td>
+          @if (loading) {
 
-              <td>{{ order.date | date:'MMM d, y' }}</td>
-
-              <td>{{ getItemsCount(order) }}</td>
-
-              <td class="order-total">
-                ${{ order.total | number:'1.2-2' }}
-              </td>
-
-              <td>{{ order.paymentMethod }}</td>
-
-              <td>
-                <select
-                  class="status-select"
-                  [class.pending]="order.status === 'Pending'"
-                  [class.processing]="order.status === 'Processing'"
-                  [class.completed]="order.status === 'Completed'"
-                  [class.cancelled]="order.status === 'Cancelled'"
-                  [ngModel]="order.status"
-                  (ngModelChange)="updateStatus(order, $event)"
-                >
-                  <option value="Pending">Pending</option>
-                  <option value="Processing">Processing</option>
-                  <option value="Completed">Completed</option>
-                  <option value="Cancelled">Cancelled</option>
-                </select>
-              </td>
-
-              <td>
-                <div class="action-buttons">
-                  <button
-                    class="view-button"
-                    (click)="openDetails(order)"
-                  >
-                    View
-                  </button>
-
-                  <button
-                    class="delete-button"
-                    (click)="deleteOrder(order.id)"
-                  >
-                    Delete
-                  </button>
-                </div>
-              </td>
-            </tr>
-          } @empty {
             <tr>
               <td colspan="8">
                 <div class="empty-state">
-                  <span>▤</span>
-                  <h3>No orders found</h3>
-                  <p>
-                    Orders placed through the customer website will appear here.
-                  </p>
+                  <h3>Loading orders...</h3>
                 </div>
               </td>
             </tr>
+
+          } @else {
+
+            @for (order of filteredOrders; track order.id) {
+
+              <tr>
+
+                <td>
+                  <strong class="order-id">
+                    {{ order.code }}
+                  </strong>
+                </td>
+
+                <td>
+                  <div class="customer-cell">
+                    <strong>{{ order.customer.fullName }}</strong>
+                    <span>{{ order.customer.email }}</span>
+                  </div>
+                </td>
+
+                <td>
+                  {{ order.date | date:'MMM d, y' }}
+                </td>
+
+                <td>
+                  {{ getItemsCount(order) }}
+                </td>
+
+                <td class="order-total">
+                  ${{ order.total | number:'1.2-2' }}
+                </td>
+
+                <td>
+                  {{ order.paymentMethod }}
+                </td>
+
+                <td>
+                  <select
+                    class="status-select"
+                    [class.pending]="order.status === 'PENDING'"
+                    [class.processing]="order.status === 'PROCESSING'"
+                    [class.completed]="order.status === 'COMPLETED'"
+                    [class.cancelled]="order.status === 'CANCELLED'"
+                    [ngModel]="order.status"
+                    (ngModelChange)="updateStatus(order, $event)"
+                    [disabled]="updatingOrderId === order.id"
+                    [attr.aria-label]="'Status for order ' + order.code"
+                  >
+                    @for (
+                      status of getAvailableStatuses(order.status);
+                      track status
+                      ) {
+                      <option [ngValue]="status">
+                        {{ getStatusLabel(status) }}
+                      </option>
+                    }
+                  </select>
+                </td>
+
+                <td>
+                  <div class="action-buttons">
+
+                    <button
+                      type="button"
+                      class="view-button"
+                      (click)="openDetails(order)"
+                    >
+                      View
+                    </button>
+
+                  </div>
+                </td>
+
+              </tr>
+
+            } @empty {
+
+              <tr>
+                <td colspan="8">
+                  <div class="empty-state">
+                    <span>▤</span>
+                    <h3>No matching orders</h3>
+                    <p>
+                      No orders match your current search or status filter.
+                    </p>
+                  </div>
+                </td>
+              </tr>
+
+            }
+
           }
+
         </tbody>
+
       </table>
+
     </div>
 
+    <!-- Table Footer -->
     <div class="table-footer">
-      Showing {{ filteredOrders.length }} of {{ totalOrders }} orders
+      Showing {{ filteredOrders.length }} matching orders
+      from {{ orders.length }} orders on this page.
+      Total orders: {{ totalOrders }}.
     </div>
+
+    <!-- Pagination -->
+    @if (totalPages > 1) {
+
+      <nav class="orders-pagination" aria-label="Orders pagination">
+
+        <button
+          type="button"
+          class="pagination-button"
+          (click)="goToPreviousPage()"
+          [disabled]="currentPage === 1 || loading"
+        >
+          Previous
+        </button>
+
+        <span class="pagination-info">
+          Page {{ currentPage }} of {{ totalPages }}
+        </span>
+
+        <button
+          type="button"
+          class="pagination-button"
+          (click)="goToNextPage()"
+          [disabled]="currentPage === totalPages || loading"
+        >
+          Next
+        </button>
+
+      </nav>
+
+    }
 
   </div>
+
 </section>
 
+<!-- Order Details Modal -->
 @if (showDetailsModal && selectedOrder; as order) {
+
   <div class="modal-overlay" (click)="closeDetails()">
 
-    <div class="order-modal" (click)="$event.stopPropagation()">
+    <div
+      class="order-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="orderModalTitle"
+      (click)="$event.stopPropagation()"
+    >
 
+      <!-- Modal Header -->
       <div class="modal-header">
+
         <div>
           <span class="page-eyebrow">ORDER DETAILS</span>
-          <h2>{{ order.id }}</h2>
+          <h2 id="orderModalTitle">{{ order.code }}</h2>
           <p>{{ order.date | date:'medium' }}</p>
         </div>
 
-        <button class="close-button" (click)="closeDetails()">×</button>
+        <button
+          type="button"
+          class="close-button"
+          (click)="closeDetails()"
+          aria-label="Close order details"
+        >
+          ×
+        </button>
+
       </div>
 
-      <div class="details-section">
-        <h3>Customer Information</h3>
+      @if (detailsLoading) {
 
-        <div class="details-grid">
-          <div>
-            <span>Customer</span>
-            <strong>{{ order.customer.fullName }}</strong>
-          </div>
-
-          <div>
-            <span>Email</span>
-            <strong>{{ order.customer.email }}</strong>
-          </div>
-
-          <div>
-            <span>Phone</span>
-            <strong>{{ order.customer.phone }}</strong>
-          </div>
-
-          <div>
-            <span>City</span>
-            <strong>{{ order.customer.city }}</strong>
-          </div>
-
-          <div class="full-width">
-            <span>Delivery Address</span>
-            <strong>{{ order.customer.address }}</strong>
-          </div>
-
-          @if (order.customer.notes) {
-            <div class="full-width">
-              <span>Notes</span>
-              <strong>{{ order.customer.notes }}</strong>
-            </div>
-          }
+        <div class="modal-loading">
+          Loading order details...
         </div>
-      </div>
 
-      <div class="details-section">
-        <h3>Ordered Products</h3>
+      } @else if (detailsErrorMessage) {
 
-        <div class="order-items">
-          @for (item of order.items; track $index) {
-            <div class="order-item">
-              <img [src]="item.image" [alt]="item.name" />
+        <div class="admin-message admin-message--error" role="alert">
+          {{ detailsErrorMessage }}
+        </div>
 
-              <div class="item-info">
-                <strong>{{ item.name }}</strong>
-                @if (item.selectedSize) {
-                  <span>{{ item.selectedSize }}</span>
-                }
-                <span>Quantity: {{ item.quantity }}</span>
+      } @else {
+
+        <!-- Customer Information -->
+        <div class="details-section">
+
+          <h3>Customer Information</h3>
+
+          <div class="details-grid">
+
+            <div>
+              <span>Customer</span>
+              <strong>{{ order.customer.fullName }}</strong>
+            </div>
+
+            <div>
+              <span>Email</span>
+              <strong>{{ order.customer.email }}</strong>
+            </div>
+
+            <div>
+              <span>Phone</span>
+              <strong>{{ order.customer.phone }}</strong>
+            </div>
+
+            <div>
+              <span>City</span>
+              <strong>{{ order.customer.city }}</strong>
+            </div>
+
+            <div class="full-width">
+              <span>Delivery Address</span>
+              <strong>{{ order.customer.address }}</strong>
+            </div>
+
+            @if (order.customer.notes) {
+              <div class="full-width">
+                <span>Notes</span>
+                <strong>{{ order.customer.notes }}</strong>
+              </div>
+            }
+
+          </div>
+
+        </div>
+
+        <!-- Ordered Products -->
+        <div class="details-section">
+
+          <h3>Ordered Products</h3>
+
+          <div class="order-items">
+
+            @for (item of order.items; track item.id) {
+
+              <div class="order-item">
+
+                <img
+                  [src]="item.image"
+                  [alt]="item.name"
+                  loading="lazy"
+                />
+
+                <div class="item-info">
+
+                  <strong>{{ item.name }}</strong>
+
+                  @if (item.selectedSize) {
+                    <span>{{ item.selectedSize }}</span>
+                  }
+
+                  <span>Quantity: {{ item.quantity }}</span>
+
+                </div>
+
+                <strong class="item-price">
+                  ${{ item.price * item.quantity | number:'1.2-2' }}
+                </strong>
+
               </div>
 
-              <strong class="item-price">
-                ${{ item.price * item.quantity | number:'1.2-2' }}
-              </strong>
-            </div>
-          }
-        </div>
-      </div>
+            }
 
-      <div class="details-section">
-        <h3>Payment Summary</h3>
+          </div>
 
-        <div class="summary-row">
-          <span>Subtotal</span>
-          <strong>${{ order.subtotal | number:'1.2-2' }}</strong>
         </div>
 
-        <div class="summary-row">
-          <span>Delivery Fee</span>
-          <strong>${{ order.deliveryFee | number:'1.2-2' }}</strong>
+        <!-- Payment Summary -->
+        <div class="details-section">
+
+          <h3>Payment Summary</h3>
+
+          <div class="summary-row">
+            <span>Subtotal</span>
+            <strong>${{ order.subtotal | number:'1.2-2' }}</strong>
+          </div>
+
+          <div class="summary-row">
+            <span>Delivery Fee</span>
+            <strong>${{ order.deliveryFee | number:'1.2-2' }}</strong>
+          </div>
+
+          <div class="summary-row">
+            <span>Payment Method</span>
+            <strong>{{ order.paymentMethod }}</strong>
+          </div>
+
+          <div class="summary-row grand-total">
+            <span>Total</span>
+            <strong>${{ order.total | number:'1.2-2' }}</strong>
+          </div>
+
         </div>
 
-        <div class="summary-row">
-          <span>Payment Method</span>
-          <strong>{{ order.paymentMethod }}</strong>
+        <!-- Order Status -->
+        <div class="modal-footer">
+
+          <label for="orderStatus">
+            Update Order Status
+          </label>
+
+          <select
+            id="orderStatus"
+            [ngModel]="order.status"
+            (ngModelChange)="updateStatus(order, $event)"
+            [disabled]="updatingOrderId === order.id"
+          >
+            @for (
+              status of getAvailableStatuses(order.status);
+              track status
+              ) {
+              <option [ngValue]="status">
+                {{ getStatusLabel(status) }}
+              </option>
+            }
+          </select>
+
+          <button
+            type="button"
+            class="close-modal-button"
+            (click)="closeDetails()"
+          >
+            Close
+          </button>
+
         </div>
 
-        <div class="summary-row grand-total">
-          <span>Total</span>
-          <strong>${{ order.total | number:'1.2-2' }}</strong>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <label for="orderStatus">Update Order Status</label>
-
-        <select
-          id="orderStatus"
-          [ngModel]="order.status"
-          (ngModelChange)="updateStatus(order, $event)"
-        >
-          <option value="Pending">Pending</option>
-          <option value="Processing">Processing</option>
-          <option value="Completed">Completed</option>
-          <option value="Cancelled">Cancelled</option>
-        </select>
-
-        <button class="close-modal-button" (click)="closeDetails()">
-          Close
-        </button>
-      </div>
+      }
 
     </div>
+
   </div>
+
 }
