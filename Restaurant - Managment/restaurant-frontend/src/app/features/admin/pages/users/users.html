@@ -3,16 +3,24 @@
   <!-- Page Header -->
   <div class="page-header">
     <div>
-      <span class="page-header__eyebrow">MANAGEMENT</span>
+      <span class="page-header__eyebrow">USER MANAGEMENT</span>
       <h1>Users Management</h1>
-      <p>Manage customer accounts and monitor user activity.</p>
+      <p>View customer accounts and manage user information.</p>
     </div>
-
-    <button class="btn-primary" (click)="openAddModal()">
-      <span>+</span>
-      Add New User
-    </button>
   </div>
+
+  <!-- Feedback -->
+  @if (errorMessage) {
+    <div class="user-message error-message">
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (successMessage) {
+    <div class="user-message success-message">
+      {{ successMessage }}
+    </div>
+  }
 
   <!-- Statistics -->
   <div class="stats-grid">
@@ -24,56 +32,45 @@
       <div>
         <p>Total Users</p>
         <h2>{{ totalUsers }}</h2>
-        <span>Registered accounts</span>
+        <span>Matching registered accounts</span>
       </div>
     </div>
 
     <div class="stat-card">
       <div class="stat-card__icon stat-card__icon--success">
-        <span>✓</span>
+        <span>A</span>
       </div>
       <div>
-        <p>Active Users</p>
-        <h2>{{ activeUsers }}</h2>
-        <span>Currently active</span>
+        <p>Admins</p>
+        <h2>{{ adminUsers }}</h2>
+        <span>On current page</span>
       </div>
     </div>
 
     <div class="stat-card">
       <div class="stat-card__icon stat-card__icon--warning">
-        <span>!</span>
+        <span>C</span>
       </div>
       <div>
-        <p>Inactive Users</p>
-        <h2>{{ inactiveUsers }}</h2>
-        <span>Inactive accounts</span>
-      </div>
-    </div>
-
-    <div class="stat-card">
-      <div class="stat-card__icon stat-card__icon--danger">
-        <span>×</span>
-      </div>
-      <div>
-        <p>Blocked Users</p>
-        <h2>{{ blockedUsers }}</h2>
-        <span>Restricted accounts</span>
+        <p>Customers</p>
+        <h2>{{ customerUsers }}</h2>
+        <span>On current page</span>
       </div>
     </div>
 
   </div>
 
-  <!-- Users Table -->
+  <!-- Users Card -->
   <div class="users-card">
 
     <div class="users-card__header">
       <div>
         <h2>All Users</h2>
-        <p>View and manage registered customers.</p>
+        <p>Search and view registered accounts.</p>
       </div>
 
       <span class="users-count">
-        {{ filteredUsers.length }} Users
+        {{ totalUsers }} Users
       </span>
     </div>
 
@@ -82,23 +79,67 @@
 
       <div class="search-box">
         <span>⌕</span>
+
         <input
           type="text"
-          placeholder="Search by name, email or phone..."
+          placeholder="Search by username, email or phone..."
           [(ngModel)]="searchTerm"
+          (keyup.enter)="searchUsers()"
+        />
+
+        <button
+          type="button"
+          (click)="searchUsers()"
+          [disabled]="loading"
+        >
+          Search
+        </button>
+      </div>
+
+      <select
+        [(ngModel)]="selectedRole"
+        (ngModelChange)="applyFilters()"
+        [disabled]="loading"
+      >
+        <option value="All">All Roles</option>
+        <option value="ADMIN">Admin</option>
+        <option value="USER">Customer</option>
+      </select>
+
+      <div class="date-filter">
+        <label for="createdFrom">From</label>
+        <input
+          id="createdFrom"
+          type="date"
+          [(ngModel)]="createdFrom"
+          (ngModelChange)="applyFilters()"
+          [disabled]="loading"
         />
       </div>
 
-      <select [(ngModel)]="selectedStatus">
-        <option value="All">All Status</option>
-        <option value="Active">Active</option>
-        <option value="Inactive">Inactive</option>
-        <option value="Blocked">Blocked</option>
-      </select>
+      <div class="date-filter">
+        <label for="createdTo">To</label>
+        <input
+          id="createdTo"
+          type="date"
+          [(ngModel)]="createdTo"
+          (ngModelChange)="applyFilters()"
+          [disabled]="loading"
+        />
+      </div>
+
+      <button
+        class="clear-filters-button"
+        type="button"
+        (click)="clearFilters()"
+        [disabled]="loading"
+      >
+        Clear Filters
+      </button>
 
     </div>
 
-    <!-- Table -->
+    <!-- Users Table -->
     <div class="table-wrapper">
 
       <table>
@@ -107,107 +148,100 @@
           <th>User</th>
           <th>Phone</th>
           <th>Joined Date</th>
-          <th>Orders</th>
-          <th>Total Spent</th>
-          <th>Status</th>
+          <th>Age</th>
+          <th>Role</th>
           <th>Actions</th>
         </tr>
         </thead>
 
         <tbody>
 
-          @for (user of filteredUsers; track user.id) {
+          @if (loading) {
             <tr>
-
-              <td>
-                <div class="user-info">
-                  <div class="user-avatar">
-                    {{ user.username.charAt(0).toUpperCase() }}
-                  </div>
-
-                  <div>
-                    <strong>{{ user.username }}</strong>
-                    <span>{{ user.email }}</span>
-                  </div>
-                </div>
-              </td>
-
-              <td>{{ user.phone }}</td>
-
-              <td>{{ user.joinedAt }}</td>
-
-              <td>
-                <span class="orders-count">
-                  {{ user.ordersCount }}
-                </span>
-              </td>
-
-              <td>
-                <strong class="spent-amount">
-                  ${{ user.totalSpent.toFixed(2) }}
-                </strong>
-              </td>
-
-              <td>
-                <span
-                  class="status-badge"
-                  [class.active]="user.status === 'Active'"
-                  [class.inactive]="user.status === 'Inactive'"
-                  [class.blocked]="user.status === 'Blocked'"
-                >
-                  {{ user.status }}
-                </span>
-              </td>
-
-              <td>
-                <div class="action-buttons">
-
-                  <button
-                    class="action-btn edit-btn"
-                    title="Edit User"
-                    (click)="openEditModal(user)"
-                  >
-                    ✎
-                  </button>
-
-                  <button
-                    class="action-btn status-btn"
-                    title="Toggle Active Status"
-                    (click)="toggleStatus(user)"
-                  >
-                    {{ user.status === 'Active' ? '−' : '+' }}
-                  </button>
-
-                  <button
-                    class="action-btn block-btn"
-                    title="Block / Unblock User"
-                    (click)="blockUser(user)"
-                  >
-                    !
-                  </button>
-
-                  <button
-                    class="action-btn delete-btn"
-                    title="Delete User"
-                    (click)="deleteUser(user)"
-                  >
-                    ×
-                  </button>
-
-                </div>
-              </td>
-
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="7">
+              <td colspan="6">
                 <div class="empty-state">
-                  <div class="empty-state__icon">U</div>
-                  <h3>No Users Found</h3>
-                  <p>Try changing your search or filter criteria.</p>
+                  <h3>Loading Users...</h3>
+                  <p>Please wait while user accounts are retrieved.</p>
                 </div>
               </td>
             </tr>
+          } @else {
+
+            @for (user of users; track user.id) {
+              <tr>
+
+                <!-- User Information -->
+                <td>
+                  <div class="user-info">
+
+                    <div class="user-avatar">
+                      {{ user.username.charAt(0).toUpperCase() }}
+                    </div>
+
+                    <div>
+                      <strong>{{ user.username }}</strong>
+                      <span>{{ user.email }}</span>
+                    </div>
+
+                  </div>
+                </td>
+
+                <!-- Phone -->
+                <td>
+                  {{ user.phoneNumber || 'Not provided' }}
+                </td>
+
+                <!-- Joined Date -->
+                <td>
+                  {{ user.createdDate.slice(0, 10) }}
+                </td>
+
+                <!-- Age -->
+                <td>
+                  {{ user.age ?? '—' }}
+                </td>
+
+                <!-- Role -->
+                <td>
+                  <span
+                    class="role-badge"
+                    [class.admin]="getRoleClass(user.roles) === 'admin'"
+                    [class.customer]="getRoleClass(user.roles) === 'customer'"
+                    [class.unknown]="getRoleClass(user.roles) === 'unknown'"
+                  >
+                    {{ getRoleLabel(user.roles) }}
+                  </span>
+                </td>
+
+                <!-- Actions -->
+                <td>
+                  <div class="action-buttons">
+
+                    <button
+                      class="action-btn view-btn"
+                      type="button"
+                      title="View User Details"
+                      (click)="openUserDetails(user)"
+                    >
+                      View Details
+                    </button>
+
+                  </div>
+                </td>
+
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6">
+                  <div class="empty-state">
+                    <div class="empty-state__icon">U</div>
+                    <h3>No Users Found</h3>
+                    <p>Try changing your search or filter criteria.</p>
+                  </div>
+                </td>
+              </tr>
+            }
+
           }
 
         </tbody>
@@ -215,105 +249,168 @@
 
     </div>
 
+    <!-- Table Footer -->
+    <div class="table-footer">
+      Showing {{ users.length }} users on this page
+      of {{ totalUsers }} matching users
+    </div>
+
+    <!-- Pagination -->
+    <div class="users-pagination">
+
+      <button
+        class="pagination-button"
+        type="button"
+        (click)="goToPreviousPage()"
+        [disabled]="loading || currentPage <= 1"
+      >
+        Previous
+      </button>
+
+      <span class="pagination-info">
+        Page {{ currentPage }} of {{ totalPages || 1 }}
+      </span>
+
+      <button
+        class="pagination-button"
+        type="button"
+        (click)="goToNextPage()"
+        [disabled]="loading || currentPage >= totalPages"
+      >
+        Next
+      </button>
+
+    </div>
+
   </div>
 
-  <!-- Add / Edit Modal -->
-  @if (showModal) {
-    <div class="modal-overlay" (click)="closeModal()">
+</section>
 
-      <div class="user-modal" (click)="$event.stopPropagation()">
+<!-- User Details Modal -->
+@if (showDetailsModal) {
+  <div
+    class="modal-overlay"
+    (click)="closeDetailsModal()"
+  >
 
-        <div class="user-modal__header">
-          <div>
-            <span>USER INFORMATION</span>
-            <h2>{{ isEditing ? 'Edit User' : 'Add New User' }}</h2>
-          </div>
+    <div
+      class="user-modal"
+      (click)="$event.stopPropagation()"
+    >
 
-          <button class="modal-close" (click)="closeModal()">×</button>
+      <!-- Modal Header -->
+      <div class="user-modal__header">
+        <div>
+          <span>USER INFORMATION</span>
+          <h2>User Details</h2>
         </div>
 
-        <form (ngSubmit)="saveUser()" #userForm="ngForm">
+        <button
+          class="modal-close"
+          type="button"
+          (click)="closeDetailsModal()"
+        >
+          ×
+        </button>
+      </div>
 
-          <div class="form-group">
-            <label for="username">Full Name *</label>
-            <input
-              id="username"
-              type="text"
-              name="username"
-              [(ngModel)]="formData.username"
-              placeholder="Enter full name"
-              required
-            />
-          </div>
+      <!-- Loading -->
+      @if (detailsLoading) {
+        <div class="empty-state">
+          <h3>Loading User Details...</h3>
+          <p>Please wait.</p>
+        </div>
+      }
 
-          <div class="form-group">
-            <label for="email">Email Address *</label>
-            <input
-              id="email"
-              type="email"
-              name="email"
-              [(ngModel)]="formData.email"
-              placeholder="Enter email address"
-              required
-            />
-          </div>
+      @if (detailsError) {
+        <div class="user-message error-message">
+          {{ detailsError }}
+        </div>
+      }
 
-          <div class="form-group">
-            <label for="phone">Phone Number *</label>
-            <input
-              id="phone"
-              type="tel"
-              name="phone"
-              [(ngModel)]="formData.phone"
-              placeholder="Enter phone number"
-              required
-            />
-          </div>
+      <!-- User Details -->
+      @if (selectedUser; as user) {
 
-          @if (isEditing) {
-            <div class="form-group">
-              <label for="status">Account Status</label>
-              <select
-                id="status"
-                name="status"
-                [(ngModel)]="formData.status"
-              >
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
-                <option value="Blocked">Blocked</option>
-              </select>
+        <div class="user-details">
+
+          <div class="user-details__identity">
+            <div class="user-avatar user-avatar--large">
+              {{ user.username.charAt(0).toUpperCase() }}
             </div>
-          }
 
-          @if (errorMessage) {
-            <div class="form-error">
-              {{ errorMessage }}
+            <div>
+              <h3>{{ user.username }}</h3>
+              <span>{{ user.email }}</span>
             </div>
-          }
-
-          <div class="modal-actions">
-            <button
-              type="button"
-              class="btn-cancel"
-              (click)="closeModal()"
-            >
-              Cancel
-            </button>
-
-            <button
-              type="submit"
-              class="btn-primary"
-              [disabled]="userForm.invalid"
-            >
-              {{ isEditing ? 'Save Changes' : 'Create User' }}
-            </button>
           </div>
 
-        </form>
+          <div class="user-details__grid">
 
+            <div class="detail-item">
+              <span>User ID</span>
+              <strong>#{{ user.id }}</strong>
+            </div>
+
+            <div class="detail-item">
+              <span>Age</span>
+              <strong>{{ user.age ?? 'Not provided' }}</strong>
+            </div>
+
+            <div class="detail-item">
+              <span>Phone Number</span>
+              <strong>{{ user.phoneNumber || 'Not provided' }}</strong>
+            </div>
+
+            <div class="detail-item">
+              <span>Joined Date</span>
+              <strong>{{ user.createdDate.slice(0, 10) }}</strong>
+            </div>
+
+            <div class="detail-item full-width">
+              <span>Email Address</span>
+              <strong>{{ user.email }}</strong>
+            </div>
+
+            <div class="detail-item full-width">
+              <span>Address</span>
+              <strong>{{ user.address || 'Not provided' }}</strong>
+            </div>
+
+            <div class="detail-item full-width">
+              <span>Roles</span>
+
+              <div class="user-detail-roles">
+                @for (role of user.roles; track role) {
+                  <span
+                    class="role-badge"
+                    [class.admin]="role === 'ADMIN'"
+                    [class.customer]="role === 'USER'"
+                  >
+                    {{ role }}
+                  </span>
+                } @empty {
+                  <span class="role-badge unknown">No Role</span>
+                }
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      }
+
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="btn-cancel"
+          (click)="closeDetailsModal()"
+        >
+          Close
+        </button>
       </div>
 
     </div>
-  }
 
-</section>
+  </div>
+}
