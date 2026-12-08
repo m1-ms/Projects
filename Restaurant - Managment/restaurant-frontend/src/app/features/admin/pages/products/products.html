@@ -1,6 +1,6 @@
 <div class="products-page">
 
-  <!-- Header -->
+  <!-- Page Header -->
   <div class="page-header">
     <div>
       <span class="page-eyebrow">CATALOG MANAGEMENT</span>
@@ -8,11 +8,28 @@
       <p>Manage your restaurant menu, products and availability.</p>
     </div>
 
-    <button class="add-button" (click)="openAddModal()">
+    <button
+      class="add-button"
+      type="button"
+      (click)="openAddModal()"
+    >
       <span>+</span>
       Add New Product
     </button>
   </div>
+
+  <!-- Feedback Messages -->
+  @if (successMessage) {
+    <div class="admin-message success-message">
+      {{ successMessage }}
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="admin-message error-message">
+      {{ errorMessage }}
+    </div>
+  }
 
   <!-- Statistics -->
   <div class="stats-grid">
@@ -31,7 +48,7 @@
       <div>
         <span>Active Products</span>
         <h2>{{ activeProducts }}</h2>
-        <small>Available in menu</small>
+        <small>On current page</small>
       </div>
     </div>
 
@@ -40,7 +57,7 @@
       <div>
         <span>Inactive Products</span>
         <h2>{{ inactiveProducts }}</h2>
-        <small>Currently unavailable</small>
+        <small>On current page</small>
       </div>
     </div>
 
@@ -49,7 +66,7 @@
       <div>
         <span>Featured Products</span>
         <h2>{{ featuredProducts }}</h2>
-        <small>Highlighted products</small>
+        <small>On current page</small>
       </div>
     </div>
 
@@ -66,36 +83,70 @@
 
       <div class="filters">
 
+        <!-- Search -->
         <div class="search-box">
           <span>⌕</span>
+
           <input
             type="text"
             placeholder="Search products..."
             [(ngModel)]="searchTerm"
+            (keyup.enter)="searchProducts()"
           />
+
+          <button
+            type="button"
+            (click)="searchProducts()"
+            [disabled]="loading"
+          >
+            Search
+          </button>
         </div>
 
+        <!-- Category Filter -->
         <select
           class="filter-select"
-          [(ngModel)]="selectedCategory"
+          [(ngModel)]="selectedCategoryId"
+          (ngModelChange)="applyFilters()"
+          [disabled]="categoriesLoading"
         >
-          <option value="All">All Categories</option>
-          @for (category of categories; track category) {
-            <option [value]="category">{{ category }}</option>
+          <option [ngValue]="null">All Categories</option>
+
+          @for (category of categories; track category.id) {
+            <option [ngValue]="category.id">
+              {{ category.name }}
+            </option>
           }
         </select>
 
+        <!-- Status Filter -->
         <select
           class="filter-select"
           [(ngModel)]="selectedStatus"
+          (ngModelChange)="applyFilters()"
         >
           <option value="All">All Status</option>
           <option value="Active">Active</option>
           <option value="Inactive">Inactive</option>
         </select>
 
+        <button
+          class="clear-filters-button"
+          type="button"
+          (click)="clearFilters()"
+          [disabled]="loading"
+        >
+          Clear
+        </button>
+
       </div>
     </div>
+
+    @if (categoryErrorMessage) {
+      <div class="admin-message error-message">
+        {{ categoryErrorMessage }}
+      </div>
+    }
 
     <!-- Products Table -->
     <div class="table-wrapper">
@@ -112,107 +163,182 @@
         </thead>
 
         <tbody>
-          @for (product of filteredProducts; track product.id) {
-            <tr>
 
-              <td>
-                <div class="product-info">
-                  <img
-                    [src]="product.image"
-                    [alt]="product.name"
-                  />
-
-                  <div>
-                    <strong>{{ product.name }}</strong>
-                    <span>{{ product.description }}</span>
-                  </div>
-                </div>
-              </td>
-
-              <td>
-                <span class="category-badge">
-                  {{ product.category }}
-                </span>
-              </td>
-
-              <td>
-                <strong class="product-price">
-                  ${{ product.price.toFixed(2) }}
-                </strong>
-              </td>
-
-              <td>
-                <button
-                  class="featured-toggle"
-                  [class.featured-toggle--active]="product.featured"
-                  (click)="toggleFeatured(product)"
-                  [title]="product.featured ? 'Remove from featured' : 'Mark as featured'"
-                >
-                  {{ product.featured ? '★ Featured' : '☆ Add' }}
-                </button>
-              </td>
-
-              <td>
-                <button
-                  class="status-badge"
-                  [class.status-badge--active]="product.status === 'Active'"
-                  [class.status-badge--inactive]="product.status === 'Inactive'"
-                  (click)="toggleStatus(product)"
-                  title="Click to change status"
-                >
-                  <span></span>
-                  {{ product.status }}
-                </button>
-              </td>
-
-              <td>
-                <div class="action-buttons">
-                  <button
-                    class="action-button edit-button"
-                    title="Edit product"
-                    (click)="openEditModal(product)"
-                  >
-                    ✎
-                  </button>
-
-                  <button
-                    class="action-button delete-button"
-                    title="Delete product"
-                    (click)="deleteProduct(product)"
-                  >
-                    ×
-                  </button>
-                </div>
-              </td>
-
-            </tr>
-          } @empty {
+          @if (loading) {
             <tr>
               <td colspan="6">
                 <div class="empty-state">
-                  <span>⌕</span>
-                  <h3>No Products Found</h3>
-                  <p>Try changing your filters or add a new product.</p>
+                  <h3>Loading Products...</h3>
+                  <p>Please wait while products are retrieved.</p>
                 </div>
               </td>
             </tr>
+          } @else {
+
+            @for (product of filteredProducts; track product.id) {
+              <tr>
+
+                <!-- Product Information -->
+                <td>
+                  <div class="product-info">
+
+                    @if (product.imagePath) {
+                      <img
+                        [src]="product.imagePath"
+                        [alt]="product.name"
+                      />
+                    } @else {
+                      <div class="product-image-placeholder">
+                        No Image
+                      </div>
+                    }
+
+                    <div>
+                      <strong>{{ product.name }}</strong>
+                      <span>{{ product.description }}</span>
+                    </div>
+
+                  </div>
+                </td>
+
+                <!-- Category -->
+                <td>
+                  <span class="category-badge">
+                    {{ product.categoryName || getCategoryName(product.categoryId) }}
+                  </span>
+                </td>
+
+                <!-- Price -->
+                <td>
+                  <strong class="product-price">
+                    ${{ product.price.toFixed(2) }}
+                  </strong>
+                </td>
+
+                <!-- Featured -->
+                <td>
+                  <button
+                    class="featured-toggle"
+                    type="button"
+                    [class.featured-toggle--active]="product.featured"
+                    [disabled]="updatingProductId === product.id"
+                    (click)="toggleFeatured(product)"
+                    [title]="product.featured ? 'Remove from featured' : 'Mark as featured'"
+                  >
+                    {{ product.featured ? '★ Featured' : '☆ Add' }}
+                  </button>
+                </td>
+
+                <!-- Status -->
+                <td>
+                  <button
+                    class="status-badge"
+                    type="button"
+                    [class.status-badge--active]="product.active"
+                    [class.status-badge--inactive]="!product.active"
+                    [disabled]="updatingProductId === product.id"
+                    (click)="toggleStatus(product)"
+                    title="Click to change status"
+                  >
+                    <span></span>
+                    {{ product.active ? 'Active' : 'Inactive' }}
+                  </button>
+                </td>
+
+                <!-- Actions -->
+                <td>
+                  <div class="action-buttons">
+
+                    <button
+                      class="action-button edit-button"
+                      type="button"
+                      title="Edit product"
+                      [disabled]="updatingProductId === product.id"
+                      (click)="openEditModal(product)"
+                    >
+                      ✎
+                    </button>
+
+                    <button
+                      class="action-button delete-button"
+                      type="button"
+                      title="Delete product"
+                      [disabled]="deletingProductId === product.id"
+                      (click)="deleteProduct(product)"
+                    >
+                      {{ deletingProductId === product.id ? '...' : '×' }}
+                    </button>
+
+                  </div>
+                </td>
+
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6">
+                  <div class="empty-state">
+                    <span>⌕</span>
+                    <h3>No Products Found</h3>
+                    <p>Try changing your filters or add a new product.</p>
+                  </div>
+                </td>
+              </tr>
+            }
+
           }
+
         </tbody>
       </table>
     </div>
 
+    <!-- Table Footer -->
     <div class="table-footer">
-      Showing {{ filteredProducts.length }} of {{ totalProducts }} products
+      Showing {{ filteredProducts.length }} products on this page
+      of {{ totalProducts }} total products
+    </div>
+
+    <!-- Pagination -->
+    <div class="products-pagination">
+
+      <button
+        class="pagination-button"
+        type="button"
+        (click)="loadProducts(currentPage - 1)"
+        [disabled]="loading || currentPage <= 1"
+      >
+        Previous
+      </button>
+
+      <span class="pagination-info">
+        Page {{ currentPage }} of {{ totalPages || 1 }}
+      </span>
+
+      <button
+        class="pagination-button"
+        type="button"
+        (click)="loadProducts(currentPage + 1)"
+        [disabled]="loading || currentPage >= totalPages"
+      >
+        Next
+      </button>
+
     </div>
 
   </section>
 
-  <!-- Add / Edit Modal -->
+  <!-- Add / Edit Product Modal -->
   @if (showModal) {
-    <div class="modal-overlay" (click)="closeModal()">
+    <div
+      class="modal-overlay"
+      (click)="closeModal()"
+    >
 
-      <div class="product-modal" (click)="$event.stopPropagation()">
+      <div
+        class="product-modal"
+        (click)="$event.stopPropagation()"
+      >
 
+        <!-- Modal Header -->
         <div class="modal-header">
           <div>
             <span class="page-eyebrow">PRODUCT DETAILS</span>
@@ -234,15 +360,22 @@
             class="modal-close"
             type="button"
             (click)="closeModal()"
+            [disabled]="saving"
           >
             ×
           </button>
         </div>
 
-        <form #productForm="ngForm" (ngSubmit)="saveProduct()">
+        <!-- Product Form -->
+        <form
+          #productForm="ngForm"
+          (ngSubmit)="saveProduct()"
+        >
 
+          <!-- Product Name -->
           <div class="form-group">
             <label for="productName">Product Name</label>
+
             <input
               id="productName"
               type="text"
@@ -251,11 +384,14 @@
               placeholder="e.g. Classic Beef Burger"
               required
               minlength="2"
+              maxlength="150"
             />
           </div>
 
+          <!-- Description -->
           <div class="form-group">
             <label for="productDescription">Description</label>
+
             <textarea
               id="productDescription"
               name="description"
@@ -263,27 +399,37 @@
               placeholder="Write a product description..."
               rows="3"
               required
+              maxlength="1000"
             ></textarea>
           </div>
 
+          <!-- Category and Price -->
           <div class="form-row">
 
             <div class="form-group">
               <label for="productCategory">Category</label>
+
               <select
                 id="productCategory"
-                name="category"
-                [(ngModel)]="formData.category"
+                name="categoryId"
+                [(ngModel)]="formData.categoryId"
                 required
               >
-                @for (category of categories; track category) {
-                  <option [value]="category">{{ category }}</option>
+                <option [ngValue]="null" disabled>
+                  Select a category
+                </option>
+
+                @for (category of categories; track category.id) {
+                  <option [ngValue]="category.id">
+                    {{ category.name }}
+                  </option>
                 }
               </select>
             </div>
 
             <div class="form-group">
               <label for="productPrice">Price ($)</label>
+
               <input
                 id="productPrice"
                 type="number"
@@ -298,29 +444,33 @@
 
           </div>
 
+          <!-- Image Path -->
           <div class="form-group">
-            <label for="productImage">Image URL</label>
+            <label for="productImage">Image Path</label>
+
             <input
               id="productImage"
-              type="url"
-              name="image"
-              [(ngModel)]="formData.image"
-              placeholder="https://example.com/product.jpg"
-              required
+              type="text"
+              name="imagePath"
+              [(ngModel)]="formData.imagePath"
+              placeholder="Enter product image path"
+              maxlength="255"
             />
           </div>
 
+          <!-- Status and Featured -->
           <div class="form-row">
 
             <div class="form-group">
               <label for="productStatus">Status</label>
+
               <select
                 id="productStatus"
-                name="status"
-                [(ngModel)]="formData.status"
+                name="active"
+                [(ngModel)]="formData.active"
               >
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
+                <option [ngValue]="true">Active</option>
+                <option [ngValue]="false">Inactive</option>
               </select>
             </div>
 
@@ -333,17 +483,21 @@
                   name="featured"
                   [(ngModel)]="formData.featured"
                 />
+
                 <span>Show as featured</span>
               </label>
             </div>
 
           </div>
 
+          <!-- Modal Actions -->
           <div class="modal-actions">
+
             <button
               type="button"
               class="cancel-button"
               (click)="closeModal()"
+              [disabled]="saving"
             >
               Cancel
             </button>
@@ -351,10 +505,17 @@
             <button
               type="submit"
               class="save-button"
-              [disabled]="!productForm.valid"
+              [disabled]="!productForm.valid || saving"
             >
-              {{ isEditing ? 'Save Changes' : 'Create Product' }}
+              {{
+                saving
+                  ? 'Saving...'
+                  : isEditing
+                    ? 'Save Changes'
+                    : 'Create Product'
+              }}
             </button>
+
           </div>
 
         </form>
