@@ -1,16 +1,17 @@
 <section class="menu-page">
   <div class="menu-hero">
     <div class="menu-hero__content">
-      <span class="menu-hero__eyebrow">DISCOVER OUR MENU</span>
+      <span class="menu-hero__eyebrow">
+        {{ 'menu.heroEyebrow' | translate }}
+      </span>
 
       <h1>
-        Explore Our <span>Delicious</span> Menu
+        {{ 'menu.heroTitleStart' | translate }}
+        <span>{{ 'menu.heroTitleHighlight' | translate }}</span>
+        {{ 'menu.heroTitleEnd' | translate }}
       </h1>
 
-      <p>
-        Discover a world of flavors, freshly prepared with passion
-        and the finest ingredients.
-      </p>
+      <p>{{ 'menu.heroDescription' | translate }}</p>
     </div>
   </div>
 
@@ -23,14 +24,14 @@
 
         <input
           type="text"
-          placeholder="Search for your favorite dish..."
+          [placeholder]="'menu.searchPlaceholder' | translate"
           [value]="searchTerm"
           (input)="onSearch($any($event.target).value)"
         />
       </div>
 
       <a routerLink="/cart" class="menu-cart-link">
-        <span>View Cart</span>
+        <span>{{ 'menu.viewCart' | translate }}</span>
         <span class="menu-cart-count">{{ cartCount }}</span>
       </a>
     </div>
@@ -45,7 +46,7 @@
             [class.active]="selectedCategoryId === category.id"
             (click)="selectCategory(category)"
           >
-            {{ category.name }}
+            {{ (category.id === null ? 'menu.all' : category.name) | translate }}
           </button>
         }
       </div>
@@ -56,20 +57,27 @@
 
       <div class="menu-results__heading">
         <div>
-          <span class="section-eyebrow">OUR SELECTION</span>
+          <span class="section-eyebrow">
+            {{ 'menu.ourSelection' | translate }}
+          </span>
 
           <h2>
-            {{ selectedCategory === 'All' ? 'All Dishes' : selectedCategory }}
+            {{ selectedCategoryId === null
+            ? ('menu.allDishes' | translate)
+            : selectedCategory }}
           </h2>
         </div>
 
         @if (!loading && !errorMessage) {
           <span class="menu-results__count">
             @if (totalElements > 0) {
-              Showing {{ displayedRangeStart }}–{{ displayedRangeEnd }}
-              of {{ totalElements }} dishes
+              {{ 'menu.showingRange' | translate: {
+              start: displayedRangeStart,
+              end: displayedRangeEnd,
+              total: totalElements
+            } }}
             } @else {
-              0 dishes
+              {{ 'menu.zeroDishes' | translate }}
             }
           </span>
         }
@@ -77,18 +85,18 @@
 
       @if (loading) {
         <div class="menu-empty">
-          <h3>Loading products...</h3>
-          <p>Please wait while we load our menu.</p>
+          <h3>{{ 'menu.loadingProducts' | translate }}</h3>
+          <p>{{ 'menu.waitLoadingMenu' | translate }}</p>
         </div>
       } @else if (errorMessage) {
         <div class="menu-empty">
-          <h3>{{ errorMessage }}</h3>
+          <h3>{{ errorMessage | translate }}</h3>
 
           <button
             type="button"
             (click)="loadProducts(currentPage)"
           >
-            Try Again
+            {{ 'menu.tryAgain' | translate }}
           </button>
         </div>
       } @else if (products.length > 0) {
@@ -117,7 +125,9 @@
                   class="menu-card__favorite"
                   [class.active]="isFavorite(product.id)"
                   (click)="toggleFavorite(product)"
-                  [attr.aria-label]="isFavorite(product.id) ? 'Remove from favorites' : 'Add to favorites'"
+                  [attr.aria-label]="(isFavorite(product.id)
+                    ? 'menu.removeFavorite'
+                    : 'menu.addFavorite') | translate"
                 >
                   {{ isFavorite(product.id) ? '♥' : '♡' }}
                 </button>
@@ -156,7 +166,7 @@
                         type="button"
                         (click)="decreaseQuantity(product.id)"
                         [disabled]="getProductQuantity(product.id) <= 1"
-                        aria-label="Decrease quantity"
+                        [attr.aria-label]="'menu.decreaseQuantity' | translate"
                       >
                         −
                       </button>
@@ -169,7 +179,7 @@
                         type="button"
                         (click)="increaseQuantity(product.id)"
                         [disabled]="getProductQuantity(product.id) >= 20"
-                        aria-label="Increase quantity"
+                        [attr.aria-label]="'menu.increaseQuantity' | translate"
                       >
                         +
                       </button>
@@ -181,7 +191,7 @@
                       class="menu-card__add"
                       (click)="addToCart(product)"
                     >
-                      + Add
+                      {{ 'menu.addToCart' | translate }}
                     </button>
                   }
                 </div>
@@ -193,7 +203,10 @@
 
         <!-- Server-side Pagination -->
         @if (totalPages > 1) {
-          <nav class="menu-pagination" aria-label="Products pagination">
+          <nav
+            class="menu-pagination"
+            [attr.aria-label]="'menu.paginationLabel' | translate"
+          >
 
             <button
               type="button"
@@ -201,7 +214,7 @@
               [disabled]="currentPage === 1 || loading"
               (click)="goToPage(currentPage - 1)"
             >
-              ← Previous
+              ← {{ 'menu.previous' | translate }}
             </button>
 
             <div class="menu-pagination__pages">
@@ -225,7 +238,7 @@
               [disabled]="currentPage === totalPages || loading"
               (click)="goToPage(currentPage + 1)"
             >
-              Next →
+              {{ 'menu.next' | translate }} →
             </button>
 
           </nav>
@@ -235,17 +248,15 @@
         <div class="menu-empty">
           <span>⌕</span>
 
-          <h3>No dishes found</h3>
+          <h3>{{ 'menu.noDishesFound' | translate }}</h3>
 
-          <p>
-            Try another search term or choose a different category.
-          </p>
+          <p>{{ 'menu.noDishesDescription' | translate }}</p>
 
           <button
             type="button"
             (click)="clearFilters()"
           >
-            Clear Filters
+            {{ 'menu.clearFilters' | translate }}
           </button>
         </div>
       }

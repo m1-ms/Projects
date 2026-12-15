@@ -1,4 +1,3 @@
-
 import {
   Component,
   DestroyRef,
@@ -12,6 +11,8 @@ import {
   Router,
   RouterLink,
 } from '@angular/router';
+
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -56,7 +57,7 @@ export interface MenuCategory {
 
 @Component({
   selector: 'app-menu',
-  imports: [RouterLink],
+  imports: [RouterLink, TranslatePipe],
   templateUrl: './menu.html',
   styleUrl: './menu.scss',
 })
@@ -224,8 +225,7 @@ export class Menu implements OnInit {
             this.totalElements = 0;
             this.totalPages = 0;
 
-            this.errorMessage =
-              'Unable to load products. Please try again later.';
+            this.errorMessage = 'menu.loadError';
           }
 
           this.loading = false;
