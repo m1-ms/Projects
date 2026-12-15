@@ -1,10 +1,9 @@
-
 @if (loading) {
   <section class="product-details-page">
     <div class="container">
       <div class="section-heading">
-        <h2>Loading Product...</h2>
-        <p>Please wait while we load the product details.</p>
+        <h2>{{ 'productDetails.loadingProduct' | translate }}</h2>
+        <p>{{ 'productDetails.loadingDescription' | translate }}</p>
       </div>
     </div>
   </section>
@@ -12,8 +11,10 @@
   <section class="product-details-page">
     <div class="container">
       <div class="section-heading">
-        <h2>{{ errorMessage }}</h2>
-        <a routerLink="/menu">Back to Menu</a>
+        <h2>{{ errorMessage | translate }}</h2>
+        <a routerLink="/menu">
+          {{ 'productDetails.backToMenu' | translate }}
+        </a>
       </div>
     </div>
   </section>
@@ -23,10 +24,18 @@
 
       <!-- Breadcrumb -->
       <nav class="breadcrumb">
-        <a routerLink="/">Home</a>
+        <a routerLink="/">
+          {{ 'productDetails.home' | translate }}
+        </a>
+
         <span>/</span>
-        <a routerLink="/menu">Menu</a>
+
+        <a routerLink="/menu">
+          {{ 'productDetails.menu' | translate }}
+        </a>
+
         <span>/</span>
+
         <span class="current">{{ product.name }}</span>
       </nav>
 
@@ -51,7 +60,10 @@
 
           <div class="image-caption">
             <span class="caption-icon">✦</span>
-            <span>Freshly prepared with love</span>
+
+            <span>
+              {{ 'productDetails.freshlyPrepared' | translate }}
+            </span>
           </div>
         </div>
 
@@ -75,7 +87,9 @@
 
           <!-- Product Size -->
           <div class="option-section">
-            <h3>Product Size</h3>
+            <h3>
+              {{ 'productDetails.productSize' | translate }}
+            </h3>
 
             <div class="size-options">
               @for (size of product.sizes; track size.name) {
@@ -85,7 +99,13 @@
                   [class.active]="selectedSize === size.name"
                   (click)="selectSize(size.name)"
                 >
-                  <span>{{ size.name }}</span>
+                  <span>
+                    {{
+                      (size.name === 'Regular'
+                        ? 'productDetails.regular'
+                        : size.name) | translate
+                    }}
+                  </span>
                 </button>
               }
             </div>
@@ -93,14 +113,16 @@
 
           <!-- Quantity -->
           <div class="quantity-section">
-            <h3>Quantity</h3>
+            <h3>
+              {{ 'productDetails.quantity' | translate }}
+            </h3>
 
             <div class="quantity-control">
               <button
                 type="button"
                 (click)="decreaseQuantity()"
                 [disabled]="quantity <= 1"
-                aria-label="Decrease quantity"
+                [attr.aria-label]="'productDetails.decreaseQuantity' | translate"
               >
                 −
               </button>
@@ -111,7 +133,7 @@
                 type="button"
                 (click)="increaseQuantity()"
                 [disabled]="quantity >= 20"
-                aria-label="Increase quantity"
+                [attr.aria-label]="'productDetails.increaseQuantity' | translate"
               >
                 +
               </button>
@@ -120,7 +142,10 @@
 
           <!-- Total Price -->
           <div class="total-price">
-            <span>Total Price</span>
+            <span>
+              {{ 'productDetails.totalPrice' | translate }}
+            </span>
+
             <strong>${{ totalPrice.toFixed(2) }}</strong>
           </div>
 
@@ -130,25 +155,31 @@
             class="add-to-cart-btn"
             (click)="addToCart()"
           >
-            <span>Add To Cart</span>
+            <span>
+              {{ 'productDetails.addToCart' | translate }}
+            </span>
+
             <span>→</span>
           </button>
 
           @if (notification) {
             <div class="notification">
-              {{ notification }}
+              {{
+                notification
+                  | translate: notificationParams
+              }}
             </div>
           }
 
           <div class="product-benefits">
             <div>
               <span>✓</span>
-              Fresh Ingredients
+              {{ 'productDetails.freshIngredients' | translate }}
             </div>
 
             <div>
               <span>✓</span>
-              Quality Guaranteed
+              {{ 'productDetails.qualityGuaranteed' | translate }}
             </div>
           </div>
 
@@ -160,11 +191,19 @@
         <section class="ingredients-section">
 
           <div class="section-heading">
-            <span>PRODUCT INFORMATION</span>
-            <h2>Discover What's Inside</h2>
+            <span>
+              {{ 'productDetails.productInformation' | translate }}
+            </span>
+
+            <h2>
+              {{ 'productDetails.discoverInside' | translate }}
+            </h2>
+
             <p>
-              Learn more about the ingredients and nutritional
-              information of {{ product.name }}.
+              {{
+                'productDetails.learnMore'
+                  | translate: { productName: product.name }
+              }}
             </p>
           </div>
 
@@ -174,8 +213,12 @@
             @if (productDetails.calories !== null) {
               <div class="product-fact-card">
                 <span class="fact-icon">🔥</span>
+
                 <div>
-                  <span class="fact-label">Calories</span>
+                  <span class="fact-label">
+                    {{ 'productDetails.calories' | translate }}
+                  </span>
+
                   <strong>{{ productDetails.calories }} kcal</strong>
                 </div>
               </div>
@@ -184,10 +227,15 @@
             @if (productDetails.preparationTimeMinutes !== null) {
               <div class="product-fact-card">
                 <span class="fact-icon">◷</span>
+
                 <div>
-                  <span class="fact-label">Preparation Time</span>
+                  <span class="fact-label">
+                    {{ 'productDetails.preparationTime' | translate }}
+                  </span>
+
                   <strong>
-                    {{ productDetails.preparationTimeMinutes }} minutes
+                    {{ productDetails.preparationTimeMinutes }}
+                    {{ 'productDetails.minutes' | translate }}
                   </strong>
                 </div>
               </div>
@@ -196,8 +244,12 @@
             @if (productDetails.servingSize) {
               <div class="product-fact-card">
                 <span class="fact-icon">🍽</span>
+
                 <div>
-                  <span class="fact-label">Serving Size</span>
+                  <span class="fact-label">
+                    {{ 'productDetails.servingSize' | translate }}
+                  </span>
+
                   <strong>{{ productDetails.servingSize }}</strong>
                 </div>
               </div>
@@ -208,8 +260,13 @@
           <!-- Ingredients -->
           <div class="ingredients-content">
             <div class="section-heading">
-              <span>FRESH & QUALITY</span>
-              <h2>Ingredients</h2>
+              <span>
+                {{ 'productDetails.freshAndQuality' | translate }}
+              </span>
+
+              <h2>
+                {{ 'productDetails.ingredients' | translate }}
+              </h2>
             </div>
 
             @if (ingredientList.length > 0) {
@@ -223,7 +280,7 @@
               </div>
             } @else {
               <p class="no-ingredients">
-                Ingredient information is currently unavailable.
+                {{ 'productDetails.ingredientsUnavailable' | translate }}
               </p>
             }
           </div>
@@ -237,12 +294,17 @@
 
           <div class="related-heading">
             <div>
-              <span>YOU MAY ALSO LIKE</span>
-              <h2>Related Products</h2>
+              <span>
+                {{ 'productDetails.youMayAlsoLike' | translate }}
+              </span>
+
+              <h2>
+                {{ 'productDetails.relatedProducts' | translate }}
+              </h2>
             </div>
 
             <a routerLink="/menu">
-              View Full Menu →
+              {{ 'productDetails.viewFullMenu' | translate }} →
             </a>
           </div>
 
@@ -268,7 +330,9 @@
                       ${{ item.price.toFixed(2) }}
                     </strong>
 
-                    <span>View Details →</span>
+                    <span>
+                      {{ 'productDetails.viewDetails' | translate }} →
+                    </span>
                   </div>
                 </div>
               </a>

@@ -1,11 +1,12 @@
-
 import {
   Component,
   OnInit,
   ChangeDetectorRef,
   inject,
 } from '@angular/core';
+
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { CartService } from '../../../../core/services/cart.service';
 
@@ -38,18 +39,27 @@ interface Product {
 
 @Component({
   selector: 'app-product-details',
-  imports: [RouterLink],
+  imports: [RouterLink, TranslatePipe],
   templateUrl: './product-details.html',
   styleUrl: './product-details.scss',
 })
 export class ProductDetails implements OnInit {
-  private route = inject(ActivatedRoute);
-  private cartService = inject(CartService);
-  private productService = inject(ProductService);
-  private productDetailsService = inject(ProductDetailsService);
-  private cdr = inject(ChangeDetectorRef);
+  private readonly route = inject(ActivatedRoute);
+  private readonly cartService = inject(CartService);
+  private readonly productService = inject(ProductService);
+  private readonly productDetailsService = inject(ProductDetailsService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   notification = '';
+
+  notificationParams: {
+    quantity: number;
+    productName: string;
+  } = {
+    quantity: 1,
+    productName: '',
+  };
+
   selectedSize = 'Regular';
   quantity = 1;
 
@@ -68,7 +78,7 @@ export class ProductDetails implements OnInit {
       const id = Number(params.get('id'));
 
       if (!id || Number.isNaN(id)) {
-        this.errorMessage = 'Invalid product ID.';
+        this.errorMessage = 'productDetails.invalidId';
         this.product = null;
         this.productDetails = null;
         this.loading = false;
@@ -93,7 +103,7 @@ export class ProductDetails implements OnInit {
     this.productService.getActiveProductById(id).subscribe({
       next: response => {
         if (!response.success || !response.data) {
-          this.errorMessage = 'Product not found.';
+          this.errorMessage = 'productDetails.notFound';
           this.loading = false;
           this.cdr.detectChanges();
           return;
@@ -109,8 +119,7 @@ export class ProductDetails implements OnInit {
       },
 
       error: () => {
-        this.errorMessage =
-          'Unable to load this product. Please try again later.';
+        this.errorMessage = 'productDetails.loadError';
 
         this.loading = false;
         this.cdr.detectChanges();
@@ -157,9 +166,7 @@ export class ProductDetails implements OnInit {
   }
 
   private loadRelatedProducts(): void {
-    if (!this.product) {
-      return;
-    }
+    if (!this.product) return;
 
     const currentProduct = this.product;
 
@@ -185,13 +192,10 @@ export class ProductDetails implements OnInit {
     });
   }
 
-  // Convert the API ingredients string into a displayable list.
   get ingredientList(): string[] {
     const ingredients = this.productDetails?.ingredients;
 
-    if (!ingredients) {
-      return [];
-    }
+    if (!ingredients) return [];
 
     return ingredients
       .split(',')
@@ -200,21 +204,17 @@ export class ProductDetails implements OnInit {
   }
 
   get selectedSizePrice(): number {
-    const size = this.product?.sizes.find(
-      item => item.name === this.selectedSize
+    return (
+      this.product?.sizes.find(
+        size => size.name === this.selectedSize
+      )?.extraPrice ?? 0
     );
-
-    return size?.extraPrice ?? 0;
   }
 
   get totalPrice(): number {
-    if (!this.product) {
-      return 0;
-    }
+    if (!this.product) return 0;
 
-    return (
-      this.product.price + this.selectedSizePrice
-    ) * this.quantity;
+    return (this.product.price + this.selectedSizePrice) * this.quantity;
   }
 
   selectSize(size: string): void {
@@ -234,9 +234,7 @@ export class ProductDetails implements OnInit {
   }
 
   addToCart(): void {
-    if (!this.product) {
-      return;
-    }
+    if (!this.product) return;
 
     this.cartService.addItem(
       this.product,
@@ -244,7 +242,11 @@ export class ProductDetails implements OnInit {
       this.selectedSize
     );
 
-    this.notification =
-      `${this.quantity} × ${this.product.name} added to your cart.`;
+    this.notification = 'productDetails.addedToCart';
+
+    this.notificationParams = {
+      quantity: this.quantity,
+      productName: this.product.name,
+    };
   }
 }
