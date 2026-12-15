@@ -1,6 +1,6 @@
-
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import {
   CartService,
@@ -9,7 +9,7 @@ import {
 
 @Component({
   selector: 'app-cart',
-  imports: [RouterLink],
+  imports: [RouterLink, TranslatePipe],
   templateUrl: './cart.html',
   styleUrl: './cart.scss',
 })
@@ -21,7 +21,10 @@ export class Cart {
   promoInput = '';
   appliedPromo = '';
   discountPercentage = 0;
+
   promoMessage = '';
+  promoMessageParams: Record<string, string | number> = {};
+
   promoMessageType: 'success' | 'error' = 'success';
 
   get cartItems(): CartItem[] {
@@ -96,7 +99,7 @@ export class Cart {
 
     if (this.hasUnavailableItems) {
       this.showPromoMessage(
-        'Remove unavailable products before applying a promo code.',
+        'cart.removeUnavailableBeforePromo',
         'error'
       );
       return;
@@ -104,7 +107,7 @@ export class Cart {
 
     if (!code) {
       this.showPromoMessage(
-        'Please enter a promo code.',
+        'cart.enterPromoCodeError',
         'error'
       );
       return;
@@ -112,7 +115,7 @@ export class Cart {
 
     if (this.appliedPromo === code) {
       this.showPromoMessage(
-        'This promo code is already applied.',
+        'cart.promoAlreadyApplied',
         'error'
       );
       return;
@@ -127,7 +130,7 @@ export class Cart {
 
     if (!discount) {
       this.showPromoMessage(
-        'Invalid promo code. Please try again.',
+        'cart.invalidPromo',
         'error'
       );
       return;
@@ -137,8 +140,9 @@ export class Cart {
     this.discountPercentage = discount;
 
     this.showPromoMessage(
-      `${discount}% discount applied successfully!`,
-      'success'
+      'cart.promoSuccess',
+      'success',
+      { percentage: discount }
     );
   }
 
@@ -146,7 +150,7 @@ export class Cart {
     this.clearPromo();
 
     this.showPromoMessage(
-      'Promo code removed.',
+      'cart.promoRemoved',
       'success'
     );
   }
@@ -161,13 +165,16 @@ export class Cart {
     this.discountPercentage = 0;
     this.promoInput = '';
     this.promoMessage = '';
+    this.promoMessageParams = {};
   }
 
   private showPromoMessage(
     message: string,
-    type: 'success' | 'error'
+    type: 'success' | 'error',
+    params: Record<string, string | number> = {}
   ): void {
     this.promoMessage = message;
     this.promoMessageType = type;
+    this.promoMessageParams = params;
   }
 }

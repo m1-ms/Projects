@@ -1,24 +1,33 @@
-
 <section class="cart-page">
-
   <div class="container">
 
     <!-- Page Header -->
     <div class="cart-header">
       <div>
-        <span class="section-label">YOUR ORDER</span>
-        <h1>Shopping Cart</h1>
-        <p>
-          Review your selected dishes before completing your order.
-        </p>
+        <span class="section-label">
+          {{ 'cart.yourOrder' | translate }}
+        </span>
+
+        <h1>{{ 'cart.title' | translate }}</h1>
+
+        <p>{{ 'cart.description' | translate }}</p>
       </div>
 
       @if (cartItems.length > 0) {
         <div class="items-count">
           @if (hasUnavailableItems) {
-            {{ totalItems }} Available · {{ unavailableItems.length }} Unavailable
+            {{
+              'cart.availableUnavailableCount'
+                | translate: {
+                available: totalItems,
+                unavailable: unavailableItems.length
+              }
+            }}
           } @else {
-            {{ totalItems }} Items
+            {{
+              'cart.itemsCount'
+                | translate: { count: totalItems }
+            }}
           }
         </div>
       }
@@ -31,10 +40,12 @@
           <span class="warning-icon">!</span>
 
           <div>
-            <strong>Some items are no longer available</strong>
+            <strong>
+              {{ 'cart.someItemsUnavailable' | translate }}
+            </strong>
+
             <p>
-              Unavailable products are excluded from your subtotal.
-              Remove them from your cart before proceeding to checkout.
+              {{ 'cart.unavailableDescription' | translate }}
             </p>
           </div>
         </div>
@@ -46,14 +57,22 @@
         <div class="cart-items-section">
 
           <div class="cart-items-header">
-            <h2>Your Items</h2>
-            <span>{{ cartItems.length }} Products</span>
+            <h2>{{ 'cart.yourItems' | translate }}</h2>
+
+            <span>
+              {{
+                'cart.productsCount'
+                  | translate: { count: cartItems.length }
+              }}
+            </span>
           </div>
 
           <div class="cart-items-list">
 
-            @for (item of cartItems; track item.id + '-' + (item.selectedSize ?? 'default')) {
-
+            @for (
+              item of cartItems;
+              track item.id + '-' + (item.selectedSize ?? 'default')
+              ) {
               <article
                 class="cart-item"
                 [class.unavailable]="!item.active"
@@ -85,13 +104,13 @@
                     </strong>
                   } @else {
                     <span class="item-unavailable-note">
-                      Currently unavailable
+                      {{ 'cart.currentlyUnavailable' | translate }}
                     </span>
                   }
 
                   @if (!item.active) {
                     <span class="item-unavailable-badge">
-                      Unavailable
+                      {{ 'cart.unavailable' | translate }}
                     </span>
                   }
 
@@ -105,7 +124,7 @@
                       type="button"
                       (click)="decreaseQuantity(item)"
                       [disabled]="!item.active || item.quantity <= 1"
-                      aria-label="Decrease quantity"
+                      [attr.aria-label]="'cart.decreaseQuantity' | translate"
                     >
                       −
                     </button>
@@ -116,7 +135,7 @@
                       type="button"
                       (click)="increaseQuantity(item)"
                       [disabled]="!item.active || item.quantity >= 20"
-                      aria-label="Increase quantity"
+                      [attr.aria-label]="'cart.increaseQuantity' | translate"
                     >
                       +
                     </button>
@@ -129,7 +148,7 @@
                     </strong>
                   } @else {
                     <span class="item-excluded-note">
-                      Not included in subtotal
+                      {{ 'cart.notIncludedSubtotal' | translate }}
                     </span>
                   }
 
@@ -138,20 +157,19 @@
                     class="remove-btn"
                     (click)="removeItem(item.id, item.selectedSize)"
                   >
-                    Remove
+                    {{ 'cart.remove' | translate }}
                   </button>
 
                 </div>
 
               </article>
-
             }
 
           </div>
 
           <a routerLink="/menu" class="continue-shopping">
             <span>←</span>
-            Continue Shopping
+            {{ 'cart.continueShopping' | translate }}
           </a>
 
         </div>
@@ -159,17 +177,23 @@
         <!-- Order Summary -->
         <aside class="order-summary">
 
-          <h2>Order Summary</h2>
+          <h2>{{ 'cart.orderSummary' | translate }}</h2>
 
           <div class="summary-row">
-            <span>Subtotal ({{ totalItems }} available items)</span>
+            <span>
+              {{
+                'cart.subtotalAvailableItems'
+                  | translate: { count: totalItems }
+              }}
+            </span>
+
             <strong>${{ subtotal.toFixed(2) }}</strong>
           </div>
 
           <!-- Promo Code -->
           <div class="promo-section">
 
-            <h3>Have a Promo Code?</h3>
+            <h3>{{ 'cart.havePromoCode' | translate }}</h3>
 
             @if (!appliedPromo) {
 
@@ -177,7 +201,7 @@
 
                 <input
                   type="text"
-                  placeholder="Enter promo code"
+                  [placeholder]="'cart.enterPromoCode' | translate"
                   [value]="promoInput"
                   (input)="onPromoInput($event)"
                   [disabled]="hasUnavailableItems || totalItems === 0"
@@ -188,7 +212,7 @@
                   (click)="applyPromo()"
                   [disabled]="hasUnavailableItems || totalItems === 0"
                 >
-                  Apply
+                  {{ 'cart.apply' | translate }}
                 </button>
 
               </div>
@@ -205,7 +229,7 @@
                   type="button"
                   (click)="removePromo()"
                 >
-                  Remove
+                  {{ 'cart.remove' | translate }}
                 </button>
               </div>
 
@@ -217,12 +241,15 @@
                 [class.success]="promoMessageType === 'success'"
                 [class.error]="promoMessageType === 'error'"
               >
-                {{ promoMessage }}
+                {{
+                  promoMessage
+                    | translate: promoMessageParams
+                }}
               </p>
             }
 
             <p class="promo-hint">
-              Try STORM10 or WELCOME15
+              {{ 'cart.promoHint' | translate }}
             </p>
 
           </div>
@@ -232,13 +259,19 @@
           @if (!hasUnavailableItems && totalItems > 0) {
 
             <div class="summary-row">
-              <span>Delivery Fee</span>
+              <span>{{ 'cart.deliveryFee' | translate }}</span>
+
               <strong>${{ deliveryFee.toFixed(2) }}</strong>
             </div>
 
             @if (discountAmount > 0) {
               <div class="summary-row discount-row">
-                <span>Discount ({{ discountPercentage }}%)</span>
+                <span>
+                  {{
+                    'cart.discountPercentage'
+                      | translate: { percentage: discountPercentage }
+                  }}
+                </span>
 
                 <strong>
                   -${{ discountAmount.toFixed(2) }}
@@ -250,37 +283,40 @@
 
             <!-- Total -->
             <div class="summary-total">
-              <span>Total Amount</span>
+              <span>{{ 'cart.totalAmount' | translate }}</span>
+
               <strong>${{ total.toFixed(2) }}</strong>
             </div>
 
             <a routerLink="/checkout" class="checkout-btn">
-              Proceed to Checkout
+              {{ 'cart.proceedCheckout' | translate }}
               <span>→</span>
             </a>
 
             <div class="secure-checkout">
               <span>✓</span>
-              Secure Checkout
+              {{ 'cart.secureCheckout' | translate }}
             </div>
 
             <div class="payment-info">
-              <span>We accept</span>
+              <span>{{ 'cart.weAccept' | translate }}</span>
 
               <div class="payment-methods">
                 <span>VISA</span>
                 <span>Mastercard</span>
-                <span>Cash</span>
+                <span>{{ 'cart.cash' | translate }}</span>
               </div>
             </div>
 
           } @else {
 
             <div class="unavailable-checkout-note">
-              <strong>Checkout is unavailable</strong>
+              <strong>
+                {{ 'cart.checkoutUnavailable' | translate }}
+              </strong>
+
               <p>
-                Remove all unavailable products to calculate your final
-                total and continue with your order.
+                {{ 'cart.checkoutUnavailableDescription' | translate }}
               </p>
             </div>
 
@@ -289,7 +325,7 @@
               class="checkout-btn is-disabled"
               disabled
             >
-              Proceed to Checkout
+              {{ 'cart.proceedCheckout' | translate }}
               <span>→</span>
             </button>
 
@@ -308,15 +344,12 @@
           <span>🛒</span>
         </div>
 
-        <h2>Your Cart Is Empty</h2>
+        <h2>{{ 'cart.emptyCart' | translate }}</h2>
 
-        <p>
-          Looks like you haven't added anything to your cart yet.
-          Explore our menu and discover something delicious.
-        </p>
+        <p>{{ 'cart.emptyCartDescription' | translate }}</p>
 
         <a routerLink="/menu" class="browse-menu-btn">
-          Explore Our Menu
+          {{ 'cart.exploreMenu' | translate }}
           <span>→</span>
         </a>
 
@@ -325,5 +358,4 @@
     }
 
   </div>
-
 </section>
