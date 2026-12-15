@@ -379,3 +379,63 @@
     font-size: 15px;
   }
 }
+
+/* Language Toggle */
+
+.language-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 37px;
+  padding: 0 13px;
+  background: #fff5f4;
+  color: var(--admin-primary);
+  border: 1px solid #f3d9d7;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.language-toggle:hover {
+  background: var(--admin-primary);
+  color: #fff;
+  border-color: var(--admin-primary);
+}
+
+.language-toggle:focus-visible {
+  outline: 2px solid var(--admin-primary);
+  outline-offset: 3px;
+}
+
+/* RTL Layout */
+
+:host-context([dir='rtl']) .admin-sidebar {
+  inset: 0 0 0 auto;
+  border-right: 0;
+  border-left: 1px solid #eeeae5;
+}
+
+:host-context([dir='rtl']) .admin-main {
+  margin-left: 0;
+  margin-right: var(--admin-sidebar-width);
+}
+
+/* RTL Mobile Sidebar */
+
+@media (max-width: 768px) {
+  :host-context([dir='rtl']) .admin-sidebar {
+    transform: translateX(100%);
+  }
+
+  :host-context([dir='rtl']) .admin-sidebar--open {
+    transform: translateX(0);
+  }
+
+  :host-context([dir='rtl']) .admin-main {
+    margin-right: 0;
+  }
+}

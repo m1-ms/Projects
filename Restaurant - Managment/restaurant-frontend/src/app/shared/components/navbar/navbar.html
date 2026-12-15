@@ -1,4 +1,3 @@
-
 <header class="navbar">
   <div class="container navbar__container">
 
@@ -9,40 +8,38 @@
 
     <nav class="navbar__links">
 
-      <a
-        routerLink="/"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }"
-      >
-        Home
+      <a routerLink="/"
+         routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }">
+        {{ 'customer.home' | translate }}
       </a>
 
       <a routerLink="/menu" routerLinkActive="active">
-        Menu
+        {{ 'customer.menu' | translate }}
       </a>
 
       <a routerLink="/chefs" routerLinkActive="active">
-        Our Chefs
+        {{ 'customer.ourChefs' | translate }}
       </a>
 
       <a routerLink="/contact" routerLinkActive="active">
-        Contact
+        {{ 'customer.contact' | translate }}
       </a>
 
       @if (isAuthenticated()) {
         <a routerLink="/orders" routerLinkActive="active">
-          My Orders
+          {{ 'customer.myOrders' | translate }}
         </a>
 
         <a routerLink="/favorites" routerLinkActive="active">
-          My Favorites
+          {{ 'customer.myFavorites' | translate }}
           <span class="navbar__favorite-count">
             {{ favoritesCount() }}
           </span>
         </a>
 
         <a routerLink="/profile" routerLinkActive="active">
-          My Profile
+          {{ 'customer.myProfile' | translate }}
         </a>
       }
 
@@ -50,14 +47,22 @@
 
     <div class="navbar__actions">
 
+      <button
+        type="button"
+        class="navbar__language"
+        (click)="languageService.toggleLanguage()"
+        [attr.aria-label]="languageService.currentLanguage() === 'en' ? 'Switch to Arabic' : 'Switch to English'">
+        {{ languageService.currentLanguage() === 'en' ? 'العربية' : 'English' }}
+      </button>
+
       <a
         routerLink="/cart"
         class="navbar__cart"
         routerLinkActive="active"
-        aria-label="Shopping cart"
-      >
+        [attr.aria-label]="'customer.shoppingCart' | translate">
+
         <span class="navbar__cart-icon">🛍</span>
-        <span>Cart</span>
+        <span>{{ 'customer.cart' | translate }}</span>
 
         @if (cartItemsCount() > 0) {
           <span class="navbar__cart-count">
@@ -70,17 +75,16 @@
         <button
           type="button"
           class="navbar__login"
-          (click)="logout()"
-        >
-          Logout
+          (click)="logout()">
+          {{ 'customer.logout' | translate }}
         </button>
       } @else {
         <a routerLink="/login" class="navbar__login">
-          Login
+          {{ 'customer.login' | translate }}
         </a>
 
         <a routerLink="/register" class="navbar__login">
-          Sign Up
+          {{ 'customer.signUp' | translate }}
         </a>
       }
 

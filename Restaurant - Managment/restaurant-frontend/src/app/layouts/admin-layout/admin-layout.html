@@ -1,11 +1,9 @@
-
 <div class="admin-layout">
 
   @if (sidebarOpen) {
     <div class="sidebar-overlay" (click)="closeSidebar()"></div>
   }
 
-  <!-- Sidebar -->
   <aside class="admin-sidebar" [class.admin-sidebar--open]="sidebarOpen">
 
     <a routerLink="/admin/dashboard" class="admin-logo" (click)="closeSidebar()">
@@ -13,77 +11,61 @@
 
       <span class="admin-logo__text">
         <strong>STORM</strong>
-        <small>ADMIN PANEL</small>
+        <small>{{ 'admin.panel' | translate }}</small>
       </span>
     </a>
 
     <div class="sidebar-section">
-      <span class="sidebar-section__title">MAIN MENU</span>
+      <span class="sidebar-section__title">{{ 'admin.mainMenu' | translate }}</span>
 
       <nav class="sidebar-nav">
 
-        <a routerLink="/admin/dashboard"
-           routerLinkActive="active"
-           class="sidebar-link"
-           (click)="closeSidebar()">
+        <a routerLink="/admin/dashboard" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
           <span class="sidebar-link__icon">▦</span>
-          <span>Dashboard</span>
+          <span>{{ 'admin.dashboard' | translate }}</span>
         </a>
 
-        <a routerLink="/admin/categories"
-           routerLinkActive="active"
-           class="sidebar-link"
-           (click)="closeSidebar()">
+        <a routerLink="/admin/categories" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
           <span class="sidebar-link__icon">▤</span>
-          <span>Categories</span>
+          <span>{{ 'admin.categories' | translate }}</span>
         </a>
 
-        <a routerLink="/admin/products"
-           routerLinkActive="active"
-           class="sidebar-link"
-           (click)="closeSidebar()">
+        <a routerLink="/admin/products" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
           <span class="sidebar-link__icon">♧</span>
-          <span>Products</span>
+          <span>{{ 'admin.products' | translate }}</span>
         </a>
 
-        <a routerLink="/admin/chefs"
-           routerLinkActive="active"
-           class="sidebar-link"
-           (click)="closeSidebar()">
+        <a routerLink="/admin/pages/product-details" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
+          <span class="sidebar-link__icon">▤</span>
+          <span>{{ 'admin.productDetails' | translate }}</span>
+        </a>
+
+        <a routerLink="/admin/chefs" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
           <span class="sidebar-link__icon">♨</span>
-          <span>Chefs</span>
+          <span>{{ 'admin.chefs' | translate }}</span>
         </a>
 
       </nav>
     </div>
 
     <div class="sidebar-section">
-      <span class="sidebar-section__title">MANAGEMENT</span>
+      <span class="sidebar-section__title">{{ 'admin.management' | translate }}</span>
 
       <nav class="sidebar-nav">
 
-        <a routerLink="/admin/orders"
-           routerLinkActive="active"
-           class="sidebar-link"
-           (click)="closeSidebar()">
+        <a routerLink="/admin/orders" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
           <span class="sidebar-link__icon">▣</span>
-          <span>Orders</span>
+          <span>{{ 'admin.orders' | translate }}</span>
         </a>
 
-        <a routerLink="/admin/users"
-           routerLinkActive="active"
-           class="sidebar-link"
-           (click)="closeSidebar()">
+        <a routerLink="/admin/users" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
           <span class="sidebar-link__icon">♙</span>
-          <span>Users</span>
+          <span>{{ 'admin.users' | translate }}</span>
         </a>
 
-        <a routerLink="/admin/contacts"
-           routerLinkActive="active"
-           class="sidebar-link"
-           (click)="closeSidebar()">
+        <a routerLink="/admin/contacts" routerLinkActive="active" class="sidebar-link" (click)="closeSidebar()">
           <span class="sidebar-link__icon">✉</span>
-          <span>Messages</span>
+          <span>{{ 'admin.messages' | translate }}</span>
         </a>
 
       </nav>
@@ -94,20 +76,19 @@
         <div class="admin-user__avatar">A</div>
 
         <div class="admin-user__info">
-          <strong>Administrator</strong>
-          <small>Super Admin</small>
+          <strong>{{ 'admin.administrator' | translate }}</strong>
+          <small>{{ 'admin.superAdmin' | translate }}</small>
         </div>
       </div>
 
       <a routerLink="/" class="back-to-site">
         <span>↗</span>
-        View Website
+        {{ 'admin.viewWebsite' | translate }}
       </a>
     </div>
 
   </aside>
 
-  <!-- Main Area -->
   <div class="admin-main">
 
     <header class="admin-topbar">
@@ -123,14 +104,23 @@
 
         <div class="topbar-heading">
           <span>STORM RESTAURANT</span>
-          <h2>Administration</h2>
+          <h2>{{ 'admin.administration' | translate }}</h2>
         </div>
       </div>
 
       <div class="topbar-right">
+
+        <button
+          class="language-toggle"
+          type="button"
+          (click)="languageService.toggleLanguage()"
+          [attr.aria-label]="languageService.currentLanguage() === 'en' ? 'Switch to Arabic' : 'Switch to English'">
+          {{ languageService.currentLanguage() === 'en' ? 'العربية' : 'English' }}
+        </button>
+
         <div class="admin-status">
           <span class="status-dot"></span>
-          Admin Panel
+          {{ 'admin.panel' | translate }}
         </div>
 
         <div class="topbar-avatar">A</div>
@@ -144,7 +134,7 @@
 
     <footer class="admin-footer">
       <span>© 2026 Storm Restaurant.</span>
-      <span>Admin Dashboard</span>
+      <span>{{ 'admin.dashboardFooter' | translate }}</span>
     </footer>
 
   </div>
