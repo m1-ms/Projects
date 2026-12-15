@@ -125,6 +125,17 @@ export const routes: Routes = [
             .then(m => m.Products),
       },
       {
+        path: 'pages',
+        children: [
+          {
+            path: 'product-details',
+            loadComponent: () =>
+              import('./features/admin/pages/product-details/product-details')
+                .then(m => m.ProductDetails),
+          },
+        ],
+      },
+      {
         path: 'chefs',
         loadComponent: () =>
           import('./features/admin/pages/chefs/chefs')

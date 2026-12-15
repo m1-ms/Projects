@@ -1,0 +1,426 @@
+
+<div class="product-details-page">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <span class="page-eyebrow">CATALOG MANAGEMENT</span>
+      <h1>Product Details Management</h1>
+      <p>Manage ingredients, nutritional information and preparation details.</p>
+    </div>
+
+    <button
+      class="add-button"
+      type="button"
+      (click)="openAddModal()"
+      [disabled]="productsLoading || products.length === 0"
+    >
+      <span>+</span>
+      Add Product Details
+    </button>
+  </div>
+
+  <!-- Feedback Messages -->
+  @if (successMessage) {
+    <div class="admin-message success-message">
+      {{ successMessage }}
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="admin-message error-message">
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (productsErrorMessage) {
+    <div class="admin-message error-message">
+      {{ productsErrorMessage }}
+    </div>
+  }
+
+  <!-- Statistics -->
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <div class="stat-icon stat-icon--primary">▤</div>
+      <div>
+        <span>Total Product Details</span>
+        <h2>{{ totalDetails }}</h2>
+        <small>Registered details records</small>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon stat-icon--success">✓</div>
+      <div>
+        <span>With Calories</span>
+        <h2>{{ detailsWithCalories }}</h2>
+        <small>On current page</small>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <div class="stat-icon stat-icon--warning">◷</div>
+      <div>
+        <span>With Preparation Time</span>
+        <h2>{{ detailsWithPreparationTime }}</h2>
+        <small>On current page</small>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Product Details Content -->
+  <section class="details-content">
+
+    <div class="content-header">
+      <div>
+        <h2>All Product Details</h2>
+        <p>View and manage additional information for each product.</p>
+      </div>
+
+      <span class="details-count">
+        {{ totalDetails }} Records
+      </span>
+    </div>
+
+    <!-- Product Details Table -->
+    <div class="table-wrapper">
+      <table>
+        <thead>
+        <tr>
+          <th>Product</th>
+          <th>Ingredients</th>
+          <th>Calories</th>
+          <th>Preparation Time</th>
+          <th>Serving Size</th>
+          <th>Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+          @if (loading) {
+            <tr>
+              <td colspan="6">
+                <div class="empty-state">
+                  <h3>Loading Product Details...</h3>
+                  <p>Please wait while records are retrieved.</p>
+                </div>
+              </td>
+            </tr>
+          } @else {
+
+            @for (item of details; track item.id) {
+              <tr>
+
+                <!-- Product -->
+                <td>
+                  <div class="product-info">
+                    <div class="product-image-placeholder">
+                      {{ item.productName.charAt(0).toUpperCase() }}
+                    </div>
+
+                    <div>
+                      <strong>{{ item.productName }}</strong>
+                      <span>Product ID: #{{ item.productId }}</span>
+                    </div>
+                  </div>
+                </td>
+
+                <!-- Ingredients -->
+                <td>
+                  <span class="ingredients-text">
+                    {{ item.ingredients }}
+                  </span>
+                </td>
+
+                <!-- Calories -->
+                <td>
+                  {{ item.calories !== null ? item.calories + ' kcal' : '—' }}
+                </td>
+
+                <!-- Preparation Time -->
+                <td>
+                  {{ item.preparationTimeMinutes !== null
+                  ? item.preparationTimeMinutes + ' min'
+                  : '—' }}
+                </td>
+
+                <!-- Serving Size -->
+                <td>
+                  {{ item.servingSize || '—' }}
+                </td>
+
+                <!-- Actions -->
+                <td>
+                  <div class="action-buttons">
+
+                    <button
+                      class="action-btn edit-btn"
+                      type="button"
+                      title="Edit Product Details"
+                      (click)="openEditModal(item)"
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      class="action-btn delete-btn"
+                      type="button"
+                      title="Delete Product Details"
+                      [disabled]="deletingDetailsId === item.id"
+                      (click)="deleteProductDetails(item)"
+                    >
+                      {{ deletingDetailsId === item.id ? 'Deleting...' : 'Delete' }}
+                    </button>
+
+                  </div>
+                </td>
+
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6">
+                  <div class="empty-state">
+                    <div class="empty-state__icon">▤</div>
+                    <h3>No Product Details Found</h3>
+                    <p>Add details to a product to display them here.</p>
+                  </div>
+                </td>
+              </tr>
+            }
+
+          }
+
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Table Footer -->
+    <div class="table-footer">
+      Showing {{ details.length }} records on this page
+      of {{ totalDetails }} total records
+    </div>
+
+    <!-- Pagination -->
+    <div class="details-pagination">
+
+      <button
+        class="pagination-button"
+        type="button"
+        (click)="goToPreviousPage()"
+        [disabled]="loading || currentPage <= 1"
+      >
+        Previous
+      </button>
+
+      <span class="pagination-info">
+        Page {{ currentPage }} of {{ totalPages || 1 }}
+      </span>
+
+      <button
+        class="pagination-button"
+        type="button"
+        (click)="goToNextPage()"
+        [disabled]="loading || currentPage >= totalPages"
+      >
+        Next
+      </button>
+
+    </div>
+
+  </section>
+
+  <!-- Add / Edit Product Details Modal -->
+  @if (showModal) {
+    <div
+      class="modal-overlay"
+      (click)="closeModal()"
+    >
+
+      <div
+        class="details-modal"
+        (click)="$event.stopPropagation()"
+      >
+
+        <!-- Modal Header -->
+        <div class="modal-header">
+          <div>
+            <span class="page-eyebrow">PRODUCT INFORMATION</span>
+
+            <h2>
+              {{ isEditing ? 'Edit Product Details' : 'Add Product Details' }}
+            </h2>
+
+            <p>
+              {{
+                isEditing
+                  ? 'Update the additional information for this product.'
+                  : 'Add ingredients and preparation information to a product.'
+              }}
+            </p>
+          </div>
+
+          <button
+            class="modal-close"
+            type="button"
+            (click)="closeModal()"
+            [disabled]="saving"
+          >
+            ×
+          </button>
+        </div>
+
+        <!-- Product Details Form -->
+        <form
+          #detailsForm="ngForm"
+          (ngSubmit)="saveProductDetails()"
+        >
+
+          <!-- Product Selection -->
+          @if (!isEditing) {
+            <div class="form-group">
+              <label for="detailsProduct">Product</label>
+
+              <select
+                id="detailsProduct"
+                name="productId"
+                [(ngModel)]="formData.productId"
+                required
+                [disabled]="productsLoading"
+              >
+                <option [ngValue]="null" disabled>
+                  Select a product
+                </option>
+
+                @for (product of products; track product.id) {
+                  <option [ngValue]="product.id">
+                    {{ product.name }} (#{{ product.id }})
+                  </option>
+                }
+              </select>
+
+              @if (productsLoading) {
+                <small>Loading products...</small>
+              }
+            </div>
+          } @else {
+            <div class="form-group">
+              <label>Product</label>
+              <input
+                type="text"
+                [value]="formData.productId"
+                disabled
+              />
+              <small>Product association cannot be changed.</small>
+            </div>
+          }
+
+          <!-- Ingredients -->
+          <div class="form-group">
+            <label for="detailsIngredients">Ingredients</label>
+
+            <textarea
+              id="detailsIngredients"
+              name="ingredients"
+              [(ngModel)]="formData.ingredients"
+              placeholder="Enter product ingredients..."
+              rows="4"
+              required
+              maxlength="1000"
+            ></textarea>
+
+            <small>
+              {{ formData.ingredients.length }} / 1000 characters
+            </small>
+          </div>
+
+          <!-- Calories and Preparation Time -->
+          <div class="form-row">
+
+            <div class="form-group">
+              <label for="detailsCalories">Calories (kcal)</label>
+
+              <input
+                id="detailsCalories"
+                type="number"
+                name="calories"
+                [(ngModel)]="formData.calories"
+                placeholder="e.g. 450"
+                min="0"
+                max="10000"
+                step="1"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="detailsPreparationTime">
+                Preparation Time (minutes)
+              </label>
+
+              <input
+                id="detailsPreparationTime"
+                type="number"
+                name="preparationTimeMinutes"
+                [(ngModel)]="formData.preparationTimeMinutes"
+                placeholder="e.g. 15"
+                min="1"
+                max="1440"
+                step="1"
+              />
+            </div>
+
+          </div>
+
+          <!-- Serving Size -->
+          <div class="form-group">
+            <label for="detailsServingSize">Serving Size</label>
+
+            <input
+              id="detailsServingSize"
+              type="text"
+              name="servingSize"
+              [(ngModel)]="formData.servingSize"
+              placeholder="e.g. 1 Person"
+              maxlength="100"
+            />
+          </div>
+
+          <!-- Modal Actions -->
+          <div class="modal-actions">
+
+            <button
+              type="button"
+              class="cancel-button"
+              (click)="closeModal()"
+              [disabled]="saving"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              class="save-button"
+              [disabled]="!detailsForm.valid || saving || productsLoading"
+            >
+              {{
+                saving
+                  ? 'Saving...'
+                  : isEditing
+                    ? 'Save Changes'
+                    : 'Create Details'
+              }}
+            </button>
+
+          </div>
+
+        </form>
+
+      </div>
+
+    </div>
+  }
+
+</div>
