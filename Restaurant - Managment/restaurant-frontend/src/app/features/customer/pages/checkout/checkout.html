@@ -1,46 +1,91 @@
-
 <section class="checkout-page">
 
+  <!-- Checkout Hero -->
   <div class="checkout-hero">
     <div class="container">
-      <span class="checkout-eyebrow">STORM RESTAURANT</span>
-      <h1>Complete Your <span>Order</span></h1>
-      <p>Almost there! Just a few details before your delicious meal arrives.</p>
+      <span class="checkout-eyebrow">
+        {{ 'checkout.heroEyebrow' | translate }}
+      </span>
+
+      <h1>
+        {{ 'checkout.completeYour' | translate }}
+        <span>{{ 'checkout.order' | translate }}</span>
+      </h1>
+
+      <p>
+        {{ 'checkout.heroDescription' | translate }}
+      </p>
     </div>
   </div>
 
   <div class="container checkout-container">
 
     @if (orderPlaced) {
+      <!-- Order Success -->
       <div class="success-card">
         <div class="success-icon">✓</div>
-        <span class="success-eyebrow">ORDER CONFIRMED</span>
-        <h2>Thank You for Your Order!</h2>
-        <p>Your order has been received successfully. We're getting everything ready for you.</p>
+
+        <span class="success-eyebrow">
+          {{ 'checkout.orderConfirmed' | translate }}
+        </span>
+
+        <h2>
+          {{ 'checkout.thankYou' | translate }}
+        </h2>
+
+        <p>
+          {{ 'checkout.orderReceived' | translate }}
+        </p>
 
         <div class="order-number">
-          <span>ORDER NUMBER</span>
+          <span>
+            {{ 'checkout.orderNumber' | translate }}
+          </span>
+
           <strong>{{ orderNumber }}</strong>
         </div>
 
-        <a routerLink="/menu" class="primary-button">Continue Shopping</a>
+        <a routerLink="/menu" class="primary-button">
+          {{ 'checkout.continueShopping' | translate }}
+        </a>
       </div>
+
     } @else {
 
       @if (cartItems.length === 0) {
+        <!-- Empty Cart -->
         <div class="empty-checkout">
           <div class="empty-icon">🛒</div>
-          <h2>Your Cart Is Empty</h2>
-          <p>Add some delicious food before proceeding to checkout.</p>
-          <a routerLink="/menu" class="primary-button">Explore Menu</a>
+
+          <h2>
+            {{ 'checkout.emptyCart' | translate }}
+          </h2>
+
+          <p>
+            {{ 'checkout.emptyCartDescription' | translate }}
+          </p>
+
+          <a routerLink="/menu" class="primary-button">
+            {{ 'checkout.exploreMenu' | translate }}
+          </a>
         </div>
+
       } @else {
 
+        <!-- Checkout Heading -->
         <div class="checkout-heading">
           <div>
-            <span class="section-label">SECURE CHECKOUT</span>
-            <h2>Delivery Information</h2>
-            <p>Please provide your details to complete your order.</p>
+            <span class="section-label">
+              {{ 'checkout.secureCheckout' | translate }}
+            </span>
+
+            <h2>
+              {{ 'checkout.deliveryInformation' | translate }}
+            </h2>
+
+            <p>
+              {{ 'checkout.deliveryDescription' | translate }}
+            </p>
           </div>
 
           <div class="checkout-steps">
@@ -54,104 +99,148 @@
 
         <div class="checkout-layout">
 
+          <!-- Checkout Form -->
           <div class="checkout-form">
 
+            <!-- Personal Information -->
             <div class="form-section">
               <div class="form-section-heading">
                 <span class="section-number">01</span>
+
                 <div>
-                  <h3>Personal Information</h3>
-                  <p>Tell us how we can reach you.</p>
+                  <h3>
+                    {{ 'checkout.personalInformation' | translate }}
+                  </h3>
+
+                  <p>
+                    {{ 'checkout.personalDescription' | translate }}
+                  </p>
                 </div>
               </div>
 
               <div class="form-grid">
+
                 <div class="form-group full-width">
-                  <label for="fullName">Full Name *</label>
+                  <label for="fullName">
+                    {{ 'checkout.fullName' | translate }} *
+                  </label>
+
                   <input
                     id="fullName"
                     type="text"
                     name="fullName"
                     [(ngModel)]="customer.fullName"
-                    placeholder="Enter your full name"
+                    [placeholder]="'checkout.fullNamePlaceholder' | translate"
                   />
                 </div>
 
                 <div class="form-group">
-                  <label for="email">Email Address *</label>
+                  <label for="email">
+                    {{ 'checkout.emailAddress' | translate }} *
+                  </label>
+
                   <input
                     id="email"
                     type="email"
                     name="email"
                     [(ngModel)]="customer.email"
-                    placeholder="example@email.com"
+                    [placeholder]="'checkout.emailPlaceholder' | translate"
                   />
                 </div>
 
                 <div class="form-group">
-                  <label for="phone">Phone Number *</label>
+                  <label for="phone">
+                    {{ 'checkout.phoneNumber' | translate }} *
+                  </label>
+
                   <input
                     id="phone"
                     type="tel"
                     name="phone"
                     [(ngModel)]="customer.phone"
-                    placeholder="+20 100 000 0000"
+                    [placeholder]="'checkout.phonePlaceholder' | translate"
                   />
                 </div>
+
               </div>
             </div>
 
+            <!-- Delivery Address -->
             <div class="form-section">
               <div class="form-section-heading">
                 <span class="section-number">02</span>
+
                 <div>
-                  <h3>Delivery Address</h3>
-                  <p>Where should we deliver your order?</p>
+                  <h3>
+                    {{ 'checkout.deliveryAddress' | translate }}
+                  </h3>
+
+                  <p>
+                    {{ 'checkout.deliveryAddressDescription' | translate }}
+                  </p>
                 </div>
               </div>
 
               <div class="form-grid">
+
                 <div class="form-group full-width">
-                  <label for="city">City *</label>
+                  <label for="city">
+                    {{ 'checkout.city' | translate }} *
+                  </label>
+
                   <input
                     id="city"
                     type="text"
                     name="city"
                     [(ngModel)]="customer.city"
-                    placeholder="Enter your city"
+                    [placeholder]="'checkout.cityPlaceholder' | translate"
                   />
                 </div>
 
                 <div class="form-group full-width">
-                  <label for="address">Full Address *</label>
+                  <label for="address">
+                    {{ 'checkout.fullAddress' | translate }} *
+                  </label>
+
                   <textarea
                     id="address"
                     name="address"
                     [(ngModel)]="customer.address"
-                    placeholder="Street, building number, apartment..."
+                    [placeholder]="'checkout.addressPlaceholder' | translate"
                     rows="3"
                   ></textarea>
                 </div>
 
                 <div class="form-group full-width">
-                  <label for="notes">Delivery Notes (Optional)</label>
+                  <label for="notes">
+                    {{ 'checkout.deliveryNotesOptional' | translate }}
+                  </label>
+
                   <textarea
                     id="notes"
                     name="notes"
                     [(ngModel)]="customer.notes"
-                    placeholder="Any special instructions for delivery?"
+                    [placeholder]="'checkout.notesPlaceholder' | translate"
                     rows="2"
                   ></textarea>
                 </div>
+
               </div>
             </div>
 
+            <!-- Payment Method -->
             <div class="form-section">
               <div class="form-section-heading">
                 <span class="section-number">03</span>
+
                 <div>
-                  <h3>Payment Method</h3>
-                  <p>Choose how you would like to pay.</p>
+                  <h3>
+                    {{ 'checkout.paymentMethod' | translate }}
+                  </h3>
+
+                  <p>
+                    {{ 'checkout.paymentDescription' | translate }}
+                  </p>
                 </div>
               </div>
 
@@ -167,11 +256,19 @@
                     value="Cash on Delivery"
                     [(ngModel)]="paymentMethod"
                   />
+
                   <span class="payment-icon">💵</span>
+
                   <span class="payment-info">
-                    <strong>Cash on Delivery</strong>
-                    <small>Pay when your order arrives.</small>
+                    <strong>
+                      {{ 'checkout.cashOnDelivery' | translate }}
+                    </strong>
+
+                    <small>
+                      {{ 'checkout.cashDescription' | translate }}
+                    </small>
                   </span>
+
                   <span class="payment-check">✓</span>
                 </label>
 
@@ -185,53 +282,80 @@
                     value="Card on Delivery"
                     [(ngModel)]="paymentMethod"
                   />
+
                   <span class="payment-icon">💳</span>
+
                   <span class="payment-info">
-                    <strong>Card on Delivery</strong>
-                    <small>Pay by card when your order arrives.</small>
+                    <strong>
+                      {{ 'checkout.cardOnDelivery' | translate }}
+                    </strong>
+
+                    <small>
+                      {{ 'checkout.cardDescription' | translate }}
+                    </small>
                   </span>
+
                   <span class="payment-check">✓</span>
                 </label>
 
               </div>
             </div>
 
+            <!-- Error Message -->
             @if (errorMessage) {
               <div class="error-message">
-                {{ errorMessage }}
+                {{ errorMessage | translate }}
               </div>
             }
 
+            <!-- Place Order -->
             <button
               type="button"
               class="place-order-button"
               [disabled]="isSubmitting"
               (click)="placeOrder()"
             >
-              {{ isSubmitting ? 'Placing Order...' : 'Place Order' }}
+              {{
+                (isSubmitting
+                  ? 'checkout.placingOrder'
+                  : 'checkout.placeOrder') | translate
+              }}
+
               <span>→</span>
             </button>
 
             <p class="secure-note">
-              Your order will be submitted to Storm Restaurant.
-            </p>
-            <p class="secure-note">
-              Your order information is stored locally for this frontend demo.
+              {{ 'checkout.orderSubmitted' | translate }}
             </p>
 
           </div>
 
+          <!-- Order Summary -->
           <aside class="order-summary">
 
             <div class="summary-heading">
-              <h3>Order Summary</h3>
-              <span>{{ totalItems }} Items</span>
+              <h3>
+                {{ 'checkout.orderSummary' | translate }}
+              </h3>
+
+              <span>
+                {{
+                  'checkout.itemsCount'
+                    | translate: { count: totalItems }
+                }}
+              </span>
             </div>
 
             <div class="summary-items">
-              @for (item of cartItems; track item.id + '-' + (item.selectedSize ?? 'default')) {
+              @for (
+                item of cartItems;
+                track item.id + '-' + (item.selectedSize ?? 'default')
+                ) {
                 <div class="summary-item">
-                  <img [src]="item.image" [alt]="item.name" />
+                  <img
+                    [src]="item.image"
+                    [alt]="item.name"
+                  />
 
                   <div class="summary-item-info">
                     <strong>{{ item.name }}</strong>
@@ -240,7 +364,10 @@
                       <span>{{ item.selectedSize }}</span>
                     }
 
-                    <small>Qty: {{ item.quantity }}</small>
+                    <small>
+                      {{ 'checkout.quantity' | translate }}:
+                      {{ item.quantity }}
+                    </small>
                   </div>
 
                   <strong class="item-price">
@@ -253,28 +380,42 @@
             <div class="summary-divider"></div>
 
             <div class="summary-row">
-              <span>Subtotal</span>
+              <span>
+                {{ 'checkout.subtotal' | translate }}
+              </span>
+
               <strong>${{ subtotal.toFixed(2) }}</strong>
             </div>
 
             <div class="summary-row">
-              <span>Delivery Fee</span>
+              <span>
+                {{ 'checkout.deliveryFee' | translate }}
+              </span>
+
               <strong>${{ deliveryFee.toFixed(2) }}</strong>
             </div>
 
             <div class="summary-divider"></div>
 
             <div class="summary-total">
-              <span>Total</span>
+              <span>
+                {{ 'checkout.total' | translate }}
+              </span>
+
               <strong>${{ total.toFixed(2) }}</strong>
             </div>
 
             <div class="summary-notice">
               <span>✓</span>
-              <p>Freshly prepared with care, just for you.</p>
+
+              <p>
+                {{ 'checkout.summaryNotice' | translate }}
+              </p>
             </div>
 
-            <a routerLink="/cart" class="back-to-cart">← Back to Cart</a>
+            <a routerLink="/cart" class="back-to-cart">
+              ← {{ 'checkout.backToCart' | translate }}
+            </a>
 
           </aside>
 

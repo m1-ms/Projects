@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 import { finalize } from 'rxjs';
 
 import {
@@ -9,6 +10,7 @@ import {
 } from '../../../../core/services/cart.service';
 
 import { AuthService } from '../../../../core/services/auth.service';
+
 import {
   CreateOrderRequest,
   OrderService,
@@ -25,7 +27,7 @@ interface CustomerDetails {
 
 @Component({
   selector: 'app-checkout',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, TranslatePipe],
   templateUrl: './checkout.html',
   styleUrl: './checkout.scss',
 })
@@ -36,6 +38,7 @@ export class Checkout {
   private readonly router = inject(Router);
 
   deliveryFee = 3.99;
+
   paymentMethod: 'Cash on Delivery' | 'Card on Delivery' =
     'Cash on Delivery';
 
@@ -77,18 +80,17 @@ export class Checkout {
     }
 
     if (!this.authService.isLoggedIn()) {
-      this.errorMessage = 'Please login before placing an order.';
+      this.errorMessage = 'checkout.loginRequired';
       return;
     }
 
     if (this.cartItems.length === 0) {
-      this.errorMessage = 'Your cart is empty.';
+      this.errorMessage = 'checkout.cartEmptyError';
       return;
     }
 
     if (this.cartItems.some(item => item.active === false)) {
-      this.errorMessage =
-        'Your cart contains unavailable products. Please remove them first.';
+      this.errorMessage = 'checkout.unavailableItemsError';
       return;
     }
 
@@ -99,17 +101,17 @@ export class Checkout {
       !this.customer.city.trim() ||
       !this.customer.address.trim()
     ) {
-      this.errorMessage = 'Please complete all required fields.';
+      this.errorMessage = 'checkout.requiredFieldsError';
       return;
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.customer.email.trim())) {
-      this.errorMessage = 'Please enter a valid email address.';
+      this.errorMessage = 'checkout.invalidEmailError';
       return;
     }
 
     if (!/^\+?[0-9\s-]{10,15}$/.test(this.customer.phone.trim())) {
-      this.errorMessage = 'Please enter a valid phone number.';
+      this.errorMessage = 'checkout.invalidPhoneError';
       return;
     }
 
@@ -140,7 +142,8 @@ export class Checkout {
         next: response => {
           if (!response.success || !response.data) {
             this.errorMessage =
-              response.message || 'Unable to place your order.';
+              response.message || 'checkout.orderSubmitError';
+
             return;
           }
 
@@ -154,6 +157,7 @@ export class Checkout {
             response.data.id,
           ]);
         },
+
         error: error => {
           this.errorMessage = this.getErrorMessage(error);
         },
@@ -169,7 +173,7 @@ export class Checkout {
 
     return (
       response?.error?.message ||
-      'Unable to place your order. Please try again.'
+      'checkout.orderSubmitTryAgain'
     );
   }
 }
