@@ -10,8 +10,7 @@
         </a>
 
         <p>
-          A Taste Beyond Expectations. Discover extraordinary flavors
-          and unforgettable dining experiences with every visit.
+          {{ 'home.footerDescription' | translate }}
         </p>
 
         <div class="footer__socials">
@@ -22,23 +21,23 @@
       </div>
 
       <div class="footer__links">
-        <h3>Quick Links</h3>
-        <a routerLink="/">Home</a>
-        <a routerLink="/menu">Our Menu</a>
-        <a routerLink="/chefs">Our Chefs</a>
-        <a routerLink="/contact">Contact Us</a>
+        <h3>{{ 'home.quickLinks' | translate }}</h3>
+        <a routerLink="/">{{ 'customer.home' | translate }}</a>
+        <a routerLink="/menu">{{ 'home.ourMenu' | translate }}</a>
+        <a routerLink="/chefs">{{ 'customer.ourChefs' | translate }}</a>
+        <a routerLink="/contact">{{ 'home.contactUs' | translate }}</a>
       </div>
 
       <div class="footer__links">
-        <h3>Customer Support</h3>
-        <a routerLink="/profile">My Account</a>
-        <a routerLink="/orders">My Orders</a>
-        <a routerLink="/cart">Shopping Cart</a>
-        <a routerLink="/contact">Help & Support</a>
+        <h3>{{ 'home.customerSupport' | translate }}</h3>
+        <a routerLink="/profile">{{ 'home.myAccount' | translate }}</a>
+        <a routerLink="/orders">{{ 'customer.myOrders' | translate }}</a>
+        <a routerLink="/cart">{{ 'home.shoppingCart' | translate }}</a>
+        <a routerLink="/contact">{{ 'home.helpAndSupport' | translate }}</a>
       </div>
 
       <div class="footer__contact">
-        <h3>Get In Touch</h3>
+        <h3>{{ 'home.getInTouch' | translate }}</h3>
 
         <p>
           <span>✉</span>
@@ -59,8 +58,8 @@
     </div>
 
     <div class="footer__bottom">
-      <p>© 2026 Storm Restaurant. All rights reserved.</p>
-      <p>Made with passion for food lovers.</p>
+      <p>© 2026 Storm Restaurant. {{ 'home.allRightsReserved' | translate }}</p>
+      <p>{{ 'home.madeWithPassionForFoodLovers' | translate }}</p>
     </div>
 
   </div>

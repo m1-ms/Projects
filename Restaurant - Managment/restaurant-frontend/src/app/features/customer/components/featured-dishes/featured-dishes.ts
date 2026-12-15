@@ -6,6 +6,7 @@ import {
 } from '@angular/core';
 
 import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { CartService } from '../../../../core/services/cart.service';
 
@@ -32,7 +33,7 @@ interface FeaturedProduct {
 
 @Component({
   selector: 'app-featured-dishes',
-  imports: [RouterLink],
+  imports: [RouterLink, TranslatePipe],
   templateUrl: './featured-dishes.html',
   styleUrl: './featured-dishes.scss',
 })
@@ -73,8 +74,7 @@ export class FeaturedDishes implements OnInit {
       error: (error) => {
         console.error('Failed to load featured products:', error);
 
-        this.errorMessage =
-          'Unable to load featured dishes. Please try again.';
+        this.errorMessage = 'home.featuredDishesLoadError';
 
         this.loading = false;
         this.cdr.detectChanges();

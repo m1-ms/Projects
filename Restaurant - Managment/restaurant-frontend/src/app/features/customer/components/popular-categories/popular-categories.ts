@@ -1,21 +1,13 @@
-
-import {
-  Component,
-  OnInit,
-  inject,
-  ChangeDetectorRef,
-} from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 
 import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 
-import {
-  CategoryService,
-  PopularCategory,
-} from '../../../../core/services/category.service';
+import { CategoryService, PopularCategory } from '../../../../core/services/category.service';
 
 @Component({
   selector: 'app-popular-categories',
-  imports: [RouterLink],
+  imports: [RouterLink, TranslatePipe],
   templateUrl: './popular-categories.html',
   styleUrl: './popular-categories.scss',
 })
@@ -34,9 +26,7 @@ export class PopularCategories implements OnInit {
   private loadPopularCategories(): void {
     this.categoryService.getPopularCategories().subscribe({
       next: (response) => {
-        this.categories = Array.isArray(response.data)
-          ? response.data
-          : [];
+        this.categories = Array.isArray(response.data) ? response.data : [];
 
         this.loading = false;
         this.cdr.detectChanges();
@@ -45,8 +35,7 @@ export class PopularCategories implements OnInit {
       error: (error) => {
         console.error('Failed to load popular categories:', error);
 
-        this.errorMessage =
-          'Unable to load categories. Please try again later.';
+        this.errorMessage = 'home.categoryLoadError';
 
         this.loading = false;
         this.cdr.detectChanges();

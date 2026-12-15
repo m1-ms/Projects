@@ -1,35 +1,38 @@
 <section class="featured-dishes">
   <div class="featured-dishes__header">
     <div class="featured-dishes__heading">
-      <span class="featured-dishes__eyebrow">OUR SPECIAL SELECTION</span>
-      <h2>Featured <span>Dishes</span></h2>
+      <span class="featured-dishes__eyebrow">
+        {{ 'home.ourSpecialSelection' | translate }}
+      </span>
+
+      <h2>{{ 'home.featuredDishes' | translate }}</h2>
+
       <p>
-        Handpicked favorites prepared with passion,
-        fresh ingredients, and unforgettable flavors.
+        {{ 'home.featuredDishesDescription' | translate }}
       </p>
     </div>
 
     <a routerLink="/menu" class="featured-dishes__link">
-      Explore Full Menu
+      {{ 'home.exploreFullMenu' | translate }}
       <span>→</span>
     </a>
   </div>
 
   @if (loading) {
     <div class="featured-dishes__state">
-      Loading featured dishes...
+      {{ 'home.loadingFeaturedDishes' | translate }}
     </div>
   } @else if (errorMessage) {
     <div class="featured-dishes__state featured-dishes__error">
-      <p>{{ errorMessage }}</p>
+      <p>{{ errorMessage | translate }}</p>
 
       <button type="button" (click)="loadProducts()">
-        Try Again
+        {{ 'home.tryAgain' | translate }}
       </button>
     </div>
   } @else if (products.length === 0) {
     <div class="featured-dishes__state">
-      No dishes available right now.
+      {{ 'home.noDishes' | translate }}
     </div>
   } @else {
     <div class="featured-dishes__grid">
@@ -55,7 +58,9 @@
               class="dish-card__favorite"
               [class.active]="isFavorite(product.id)"
               (click)="toggleFavorite(product)"
-              [attr.aria-label]="isFavorite(product.id) ? 'Remove from favorites' : 'Add to favorites'"
+              [attr.aria-label]="(isFavorite(product.id)
+                ? 'home.removeFavorite'
+                : 'home.addFavorite') | translate"
             >
               {{ isFavorite(product.id) ? '♥' : '♡' }}
             </button>
@@ -92,7 +97,7 @@
                     type="button"
                     (click)="decreaseQuantity(product.id)"
                     [disabled]="getProductQuantity(product.id) <= 1"
-                    aria-label="Decrease quantity"
+                    [attr.aria-label]="'home.decreaseQuantity' | translate"
                   >
                     −
                   </button>
@@ -103,7 +108,7 @@
                     type="button"
                     (click)="increaseQuantity(product.id)"
                     [disabled]="getProductQuantity(product.id) >= 20"
-                    aria-label="Increase quantity"
+                    [attr.aria-label]="'home.increaseQuantity' | translate"
                   >
                     +
                   </button>
@@ -114,7 +119,7 @@
                   class="dish-card__add"
                   (click)="addToCart(product)"
                 >
-                  + Add
+                  {{ 'home.addToCart' | translate }}
                 </button>
               }
             </div>

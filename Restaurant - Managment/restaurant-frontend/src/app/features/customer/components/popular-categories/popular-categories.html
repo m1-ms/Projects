@@ -1,37 +1,39 @@
-
 <section class="categories">
   <div class="container">
 
     <!-- Section Header -->
     <div class="categories__header">
       <div>
-        <span class="categories__eyebrow">EXPLORE OUR MENU</span>
+        <span class="categories__eyebrow">
+          {{ 'home.exploreOurMenu' | translate }}
+        </span>
 
         <h2 class="categories__title">
-          Our Popular <span>Categories</span>
+          {{ 'home.popularCategories' | translate }}
         </h2>
 
         <p class="categories__description">
-          Discover our carefully selected dishes, made to satisfy every craving.
+          {{ 'home.popularCategoriesDescription' | translate }}
         </p>
       </div>
 
       <a routerLink="/menu" class="categories__view-all">
-        View All Categories <span>→</span>
+        {{ 'home.viewAllCategories' | translate }}
+        <span>→</span>
       </a>
     </div>
 
     <!-- Loading State -->
     @if (loading) {
       <div class="categories__status">
-        <p>Loading popular categories...</p>
+        <p>{{ 'home.loadingPopularCategories' | translate }}</p>
       </div>
     }
 
     <!-- Error State -->
     @else if (errorMessage) {
       <div class="categories__status categories__status--error">
-        <p>{{ errorMessage }}</p>
+        <p>{{ errorMessage | translate }}</p>
       </div>
     }
 
@@ -68,7 +70,9 @@
 
             <p>
               {{ category.productCount }}
-              {{ category.productCount === 1 ? 'Delicious Item' : 'Delicious Items' }}
+              {{ (category.productCount === 1
+              ? 'home.categoryItem'
+              : 'home.categoryItems') | translate }}
             </p>
 
           </a>
@@ -80,7 +84,7 @@
     <!-- Empty State -->
     @else {
       <div class="categories__status">
-        <p>No popular categories available right now.</p>
+        <p>{{ 'home.noPopularCategories' | translate }}</p>
       </div>
     }
 
