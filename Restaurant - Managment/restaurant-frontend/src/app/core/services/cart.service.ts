@@ -1,4 +1,3 @@
-
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { toObservable } from '@angular/core/rxjs-interop';
@@ -89,38 +88,25 @@ export class CartService {
 
   readonly totalItems = computed(() =>
     this.itemsSignal()
-      .filter(item => item.active)
-      .reduce(
-        (total, item) => total + item.quantity,
-        0,
-      ),
+      .filter((item) => item.active)
+      .reduce((total, item) => total + item.quantity, 0),
   );
 
   readonly subtotal = computed(() =>
     this.itemsSignal()
-      .filter(item => item.active)
-      .reduce(
-        (total, item) => total + item.price * item.quantity,
-        0,
-      ),
+      .filter((item) => item.active)
+      .reduce((total, item) => total + item.price * item.quantity, 0),
   );
 
-  readonly unavailableItems = computed(() =>
-    this.itemsSignal().filter(item => !item.active),
-  );
+  readonly unavailableItems = computed(() => this.itemsSignal().filter((item) => !item.active));
 
-  readonly hasUnavailableItems = computed(() =>
-    this.unavailableItems().length > 0,
-  );
+  readonly hasUnavailableItems = computed(() => this.unavailableItems().length > 0);
 
   constructor() {
     toObservable(this.authService.currentUser)
       .pipe(
-        distinctUntilChanged(
-          (previous, current) =>
-            previous?.username === current?.username,
-        ),
-        switchMap(user => {
+        distinctUntilChanged((previous, current) => previous?.username === current?.username),
+        switchMap((user) => {
           if (!user) {
             this.loadingSignal.set(false);
             this.errorSignal.set('');
@@ -131,7 +117,7 @@ export class CartService {
           this.errorSignal.set('');
 
           return this.syncGuestCart().pipe(
-            catchError(error => {
+            catchError((error) => {
               this.errorSignal.set(this.getErrorMessage(error));
               return of(this.emptyCart());
             }),
@@ -139,17 +125,13 @@ export class CartService {
           );
         }),
       )
-      .subscribe(cart => {
+      .subscribe((cart) => {
         this.applyCart(cart);
       });
   }
 
-  addItem(
-    product: CartProduct,
-    quantity = 1,
-    selectedSize?: string,
-  ): void {
-    const pendingGuestItem = this.readGuestItems().find(item =>
+  addItem(product: CartProduct, quantity = 1, selectedSize?: string): void {
+    const pendingGuestItem = this.readGuestItems().find((item) =>
       this.isSameLine(item, product.id, selectedSize),
     );
 
@@ -159,14 +141,11 @@ export class CartService {
     }
 
     this.executeCartRequest(
-      this.http.post<CartApiResponse>(
-        `${this.cartUrl}/items`,
-        {
-          productId: product.id,
-          quantity,
-          selectedSize: this.normalizeSize(selectedSize),
-        },
-      ),
+      this.http.post<CartApiResponse>(`${this.cartUrl}/items`, {
+        productId: product.id,
+        quantity,
+        selectedSize: this.normalizeSize(selectedSize),
+      }),
     );
   }
 
@@ -213,9 +192,7 @@ export class CartService {
     }
 
     this.executeCartRequest(
-      this.http.delete<CartApiResponse>(
-        `${this.cartUrl}/items/${item.cartItemId}`,
-      ),
+      this.http.delete<CartApiResponse>(`${this.cartUrl}/items/${item.cartItemId}`),
     );
   }
 
@@ -228,9 +205,7 @@ export class CartService {
       return;
     }
 
-    this.executeCartRequest(
-      this.http.delete<CartApiResponse>(this.cartUrl),
-    );
+    this.executeCartRequest(this.http.delete<CartApiResponse>(this.cartUrl));
   }
 
   refreshCart(): void {
@@ -242,43 +217,31 @@ export class CartService {
     this.loadingSignal.set(true);
 
     this.syncGuestCart()
-      .pipe(
-        finalize(() => this.loadingSignal.set(false)),
-      )
+      .pipe(finalize(() => this.loadingSignal.set(false)))
       .subscribe({
-        next: cart => {
+        next: (cart) => {
           this.applyCart(cart);
         },
-        error: error => {
+        error: (error) => {
           this.errorSignal.set(this.getErrorMessage(error));
         },
       });
   }
 
-  private addGuestItem(
-    product: CartProduct,
-    quantity: number,
-    selectedSize?: string,
-  ): void {
+  private addGuestItem(product: CartProduct, quantity: number, selectedSize?: string): void {
     const items = this.readGuestItems();
     const normalizedSize = this.normalizeSize(selectedSize);
 
-    const safeQuantity = Math.min(
-      20,
-      Math.max(1, Math.floor(quantity)),
-    );
+    const safeQuantity = Math.min(20, Math.max(1, Math.floor(quantity)));
 
-    const existingIndex = items.findIndex(item =>
+    const existingIndex = items.findIndex((item) =>
       this.isSameLine(item, product.id, normalizedSize),
     );
 
     if (existingIndex >= 0) {
       items[existingIndex] = {
         ...items[existingIndex],
-        quantity: Math.min(
-          20,
-          items[existingIndex].quantity + safeQuantity,
-        ),
+        quantity: Math.min(20, items[existingIndex].quantity + safeQuantity),
         active: true,
       };
     } else {
@@ -299,17 +262,12 @@ export class CartService {
     this.storeGuestItems(items);
 
     if (this.authService.isLoggedIn()) {
-      const updatedItem = items.find(item =>
-        this.isSameLine(item, product.id, normalizedSize),
-      );
+      const updatedItem = items.find((item) => this.isSameLine(item, product.id, normalizedSize));
 
       if (updatedItem) {
-        this.itemsSignal.update(current => [
-          ...current.filter(item =>
-            !(
-              item.cartItemId === 0 &&
-              this.isSameLine(item, product.id, normalizedSize)
-            ),
+        this.itemsSignal.update((current) => [
+          ...current.filter(
+            (item) => !(item.cartItemId === 0 && this.isSameLine(item, product.id, normalizedSize)),
           ),
           updatedItem,
         ]);
@@ -319,15 +277,12 @@ export class CartService {
     }
   }
 
-  private updateGuestQuantity(
-    item: CartItem,
-    quantity: number,
-  ): void {
+  private updateGuestQuantity(item: CartItem, quantity: number): void {
     if (!item.active) {
       return;
     }
 
-    const updatedItems = this.readGuestItems().map(guestItem =>
+    const updatedItems = this.readGuestItems().map((guestItem) =>
       this.isSameLine(guestItem, item.id, item.selectedSize)
         ? { ...guestItem, quantity }
         : guestItem,
@@ -335,22 +290,18 @@ export class CartService {
 
     this.storeGuestItems(updatedItems);
 
-    this.itemsSignal.update(current =>
-      current.map(currentItem =>
-        currentItem.cartItemId === 0 &&
-        this.isSameLine(currentItem, item.id, item.selectedSize)
+    this.itemsSignal.update((current) =>
+      current.map((currentItem) =>
+        currentItem.cartItemId === 0 && this.isSameLine(currentItem, item.id, item.selectedSize)
           ? { ...currentItem, quantity }
           : currentItem,
       ),
     );
   }
 
-  private removeGuestItem(
-    productId: number,
-    selectedSize?: string,
-  ): void {
+  private removeGuestItem(productId: number, selectedSize?: string): void {
     const remainingItems = this.readGuestItems().filter(
-      item => !this.isSameLine(item, productId, selectedSize),
+      (item) => !this.isSameLine(item, productId, selectedSize),
     );
 
     this.storeGuestItems(remainingItems);
@@ -360,71 +311,54 @@ export class CartService {
       return;
     }
 
-    this.itemsSignal.update(current =>
-      current.filter(item =>
-        !(
-          item.cartItemId === 0 &&
-          this.isSameLine(item, productId, selectedSize)
-        ),
+    this.itemsSignal.update((current) =>
+      current.filter(
+        (item) => !(item.cartItemId === 0 && this.isSameLine(item, productId, selectedSize)),
       ),
     );
   }
 
   private syncGuestCart(): Observable<CartApiData> {
-    const guestItems = this.readGuestItems()
-      .filter(item => item.active);
+    const guestItems = this.readGuestItems().filter((item) => item.active);
 
     if (guestItems.length === 0) {
       return this.fetchCart();
     }
 
     return from(guestItems).pipe(
-      concatMap(item =>
-        this.http.post<CartApiResponse>(
-          `${this.cartUrl}/items`,
-          {
+      concatMap((item) =>
+        this.http
+          .post<CartApiResponse>(`${this.cartUrl}/items`, {
             productId: item.id,
             quantity: item.quantity,
             selectedSize: this.normalizeSize(item.selectedSize),
-          },
-        ).pipe(
-          tap(response => {
-            if (response.success && response.data) {
-              this.removeGuestItemFromStorage(
-                item.id,
-                item.selectedSize,
-              );
-            } else {
-              this.errorSignal.set(
-                response.message || 'Unable to sync a guest cart item.',
-              );
-            }
-          }),
-          catchError(error => {
-            if (this.getHttpStatus(error) === 404) {
-              this.updateGuestItemAvailability(
-                item.id,
-                item.selectedSize,
-                false,
-              );
-            }
+          })
+          .pipe(
+            tap((response) => {
+              if (response.success && response.data) {
+                this.removeGuestItemFromStorage(item.id, item.selectedSize);
+              } else {
+                this.errorSignal.set(response.message || 'Unable to sync a guest cart item.');
+              }
+            }),
+            catchError((error) => {
+              if (this.getHttpStatus(error) === 404) {
+                this.updateGuestItemAvailability(item.id, item.selectedSize, false);
+              }
 
-            this.errorSignal.set(this.getErrorMessage(error));
-            return of(null);
-          }),
-        ),
+              this.errorSignal.set(this.getErrorMessage(error));
+              return of(null);
+            }),
+          ),
       ),
       toArray(),
       switchMap(() => this.fetchCart()),
     );
   }
 
-  private removeGuestItemFromStorage(
-    productId: number,
-    selectedSize?: string,
-  ): void {
+  private removeGuestItemFromStorage(productId: number, selectedSize?: string): void {
     const remainingItems = this.readGuestItems().filter(
-      item => !this.isSameLine(item, productId, selectedSize),
+      (item) => !this.isSameLine(item, productId, selectedSize),
     );
 
     this.storeGuestItems(remainingItems);
@@ -435,10 +369,8 @@ export class CartService {
     selectedSize: string | undefined,
     active: boolean,
   ): void {
-    const updatedItems = this.readGuestItems().map(item =>
-      this.isSameLine(item, productId, selectedSize)
-        ? { ...item, active }
-        : item,
+    const updatedItems = this.readGuestItems().map((item) =>
+      this.isSameLine(item, productId, selectedSize) ? { ...item, active } : item,
     );
 
     this.storeGuestItems(updatedItems);
@@ -448,9 +380,7 @@ export class CartService {
     let parsed: unknown;
 
     try {
-      parsed = JSON.parse(
-        localStorage.getItem(this.guestCartKey) ?? '[]',
-      );
+      parsed = JSON.parse(localStorage.getItem(this.guestCartKey) ?? '[]');
     } catch {
       return [];
     }
@@ -495,12 +425,9 @@ export class CartService {
         quantity: Math.min(20, item['quantity'] as number),
         selectedSize:
           typeof item['selectedSize'] === 'string'
-            ? this.normalizeSize(item['selectedSize'] as string) ?? undefined
+            ? (this.normalizeSize(item['selectedSize'] as string) ?? undefined)
             : undefined,
-        active:
-          typeof item['active'] === 'boolean'
-            ? item['active'] as boolean
-            : true,
+        active: typeof item['active'] === 'boolean' ? (item['active'] as boolean) : true,
       });
     }
 
@@ -509,17 +436,14 @@ export class CartService {
 
   private storeGuestItems(items: CartItem[]): void {
     try {
-      localStorage.setItem(
-        this.guestCartKey,
-        JSON.stringify(items),
-      );
+      localStorage.setItem(this.guestCartKey, JSON.stringify(items));
     } catch {
       this.errorSignal.set('Unable to save your guest cart.');
     }
   }
 
   private guestCart(): CartApiData {
-    const items = this.readGuestItems().map(item => ({
+    const items = this.readGuestItems().map((item) => ({
       id: 0,
       productId: item.id,
       name: item.name,
@@ -537,92 +461,63 @@ export class CartService {
       id: null,
       items,
       totalItems: items
-        .filter(item => item.active)
-        .reduce(
-          (total, item) => total + item.quantity,
-          0,
-        ),
+        .filter((item) => item.active)
+        .reduce((total, item) => total + item.quantity, 0),
       subtotal: items
-        .filter(item => item.active)
-        .reduce(
-          (total, item) => total + item.lineTotal,
-          0,
-        ),
+        .filter((item) => item.active)
+        .reduce((total, item) => total + item.lineTotal, 0),
     };
   }
 
   private updateQuantity(item: CartItem, quantity: number): void {
     this.executeCartRequest(
-      this.http.put<CartApiResponse>(
-        `${this.cartUrl}/items/${item.cartItemId}`,
-        { quantity },
-      ),
+      this.http.put<CartApiResponse>(`${this.cartUrl}/items/${item.cartItemId}`, { quantity }),
     );
   }
 
-  private findCartItem(
-    productId: number,
-    selectedSize?: string,
-  ): CartItem | undefined {
-    return this.itemsSignal().find(item =>
-      this.isSameLine(item, productId, selectedSize),
-    );
+  private findCartItem(productId: number, selectedSize?: string): CartItem | undefined {
+    return this.itemsSignal().find((item) => this.isSameLine(item, productId, selectedSize));
   }
 
-  private isSameLine(
-    item: CartItem,
-    productId: number,
-    selectedSize?: string | null,
-  ): boolean {
+  private isSameLine(item: CartItem, productId: number, selectedSize?: string | null): boolean {
     return (
       item.id === productId &&
-      this.normalizeSize(item.selectedSize) ===
-      this.normalizeSize(selectedSize)
+      this.normalizeSize(item.selectedSize) === this.normalizeSize(selectedSize)
     );
   }
 
   private fetchCart(): Observable<CartApiData> {
-    return this.http
-      .get<CartApiResponse>(this.cartUrl)
-      .pipe(map(response => response.data));
+    return this.http.get<CartApiResponse>(this.cartUrl).pipe(map((response) => response.data));
   }
 
-  private executeCartRequest(
-    request: Observable<CartApiResponse>,
-  ): void {
+  private executeCartRequest(request: Observable<CartApiResponse>): void {
     this.errorSignal.set('');
     this.loadingSignal.set(true);
 
-    request
-      .pipe(
-        finalize(() => this.loadingSignal.set(false)),
-      )
-      .subscribe({
-        next: response => {
-          if (!response.success || !response.data) {
-            this.errorSignal.set(
-              response.message || 'Unable to update your cart.',
-            );
-            return;
-          }
+    request.pipe(finalize(() => this.loadingSignal.set(false))).subscribe({
+      next: (response) => {
+        if (!response.success || !response.data) {
+          this.errorSignal.set(response.message || 'Unable to update your cart.');
+          return;
+        }
 
-          this.applyCart(response.data);
-        },
-        error: error => {
-          this.errorSignal.set(this.getErrorMessage(error));
+        this.applyCart(response.data);
+      },
+      error: (error) => {
+        this.errorSignal.set(this.getErrorMessage(error));
 
-          if (this.getHttpStatus(error) === 404) {
-            this.refreshCart();
-          }
-        },
-      });
+        if (this.getHttpStatus(error) === 404) {
+          this.refreshCart();
+        }
+      },
+    });
   }
 
   private applyCart(cart: CartApiData): void {
     const fallbackImage =
       'https://images.unsplash.com/photo-1546549032-9571cd6b27df?w=700&auto=format&fit=crop&q=85';
 
-    const apiItems: CartItem[] = (cart.items ?? []).map(item => ({
+    const apiItems: CartItem[] = (cart.items ?? []).map((item) => ({
       id: item.productId,
       cartItemId: item.id,
       name: item.name,
@@ -631,27 +526,18 @@ export class CartService {
       category: item.categoryName ?? '',
       image: item.imagePath || fallbackImage,
       quantity: item.quantity,
-      selectedSize: item.selectedSize ?? undefined,
+      selectedSize: this.normalizeSize(item.selectedSize) ?? undefined,
       active: item.active ?? true,
     }));
 
     if (this.authService.isLoggedIn()) {
-      const apiKeys = new Set(
-        apiItems.map(item =>
-          this.cartLineKey(item.id, item.selectedSize),
-        ),
-      );
+      const apiKeys = new Set(apiItems.map((item) => this.cartLineKey(item.id, item.selectedSize)));
 
       const pendingGuestItems = this.readGuestItems().filter(
-        item => !apiKeys.has(
-          this.cartLineKey(item.id, item.selectedSize),
-        ),
+        (item) => !apiKeys.has(this.cartLineKey(item.id, item.selectedSize)),
       );
 
-      this.itemsSignal.set([
-        ...apiItems,
-        ...pendingGuestItems,
-      ]);
+      this.itemsSignal.set([...apiItems, ...pendingGuestItems]);
 
       return;
     }
@@ -659,10 +545,7 @@ export class CartService {
     this.itemsSignal.set(apiItems);
   }
 
-  private cartLineKey(
-    productId: number,
-    selectedSize?: string | null,
-  ): string {
+  private cartLineKey(productId: number, selectedSize?: string | null): string {
     return `${productId}:${this.normalizeSize(selectedSize) ?? ''}`;
   }
 
@@ -675,14 +558,14 @@ export class CartService {
     };
   }
 
-  private normalizeSize(
-    size?: string | null,
-  ): string | null {
+  private normalizeSize(size?: string | null): string | null {
     if (!size || !size.trim()) {
       return null;
     }
 
-    return size.trim();
+    const normalizedSize = size.trim();
+
+    return normalizedSize.toLowerCase() === 'regular' ? null : normalizedSize;
   }
 
   private getHttpStatus(error: unknown): number | null {
@@ -702,9 +585,6 @@ export class CartService {
       };
     };
 
-    return (
-      response?.error?.message ||
-      'Unable to communicate with the cart service.'
-    );
+    return response?.error?.message || 'Unable to communicate with the cart service.';
   }
 }

@@ -200,6 +200,10 @@ public class CartServiceImpl implements CartService {
             return null;
         }
 
-        return size.trim();
+        String normalizedSize = size.trim();
+
+        return "regular".equalsIgnoreCase(normalizedSize)
+                ? null
+                : normalizedSize;
     }
 }
