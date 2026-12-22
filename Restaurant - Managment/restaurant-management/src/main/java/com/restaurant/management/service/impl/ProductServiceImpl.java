@@ -15,6 +15,8 @@ import com.restaurant.management.exception.ResourceNotFoundException;
 import com.restaurant.management.mapper.ProductMapper;
 import com.restaurant.management.repository.CategoryRepository;
 import com.restaurant.management.repository.ProductRepository;
+import com.restaurant.management.repository.RestaurantCartItemRepository;
+import com.restaurant.management.repository.RestaurantFavoriteRepository;
 import com.restaurant.management.repository.RestaurantOrderRepository;
 import com.restaurant.management.repository.specification.AuditSpecifications;
 import com.restaurant.management.repository.specification.ProductSpecifications;
@@ -46,6 +48,8 @@ public class ProductServiceImpl implements ProductService {
     private final CategoryRepository categoryRepository;
     private final ProductMapper productMapper;
     private final RestaurantOrderRepository orderRepository;
+    private final RestaurantCartItemRepository cartItemRepository;
+    private final RestaurantFavoriteRepository favoriteRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -379,6 +383,7 @@ public class ProductServiceImpl implements ProductService {
         Product product = findOrThrow(id);
 
         assertNotOrdered(product);
+        removeFromCartsAndFavorites(Set.of(id));
 
         productRepository.delete(product);
     }
@@ -398,8 +403,14 @@ public class ProductServiceImpl implements ProductService {
                 loadProducts(new HashSet<>(ids));
 
         products.values().forEach(this::assertNotOrdered);
+        removeFromCartsAndFavorites(products.keySet());
 
         productRepository.deleteAll(products.values());
+    }
+
+    private void removeFromCartsAndFavorites(Set<Long> productIds) {
+        cartItemRepository.deleteByProduct_IdIn(productIds);
+        favoriteRepository.deleteByProduct_IdIn(productIds);
     }
 
     private Product findOrThrow(Long id) {
