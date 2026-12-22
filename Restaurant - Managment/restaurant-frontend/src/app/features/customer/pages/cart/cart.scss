@@ -1,4 +1,3 @@
-
 .cart-page {
   min-height: 75vh;
   padding: 65px 0 100px;
@@ -347,119 +346,10 @@
   }
 }
 
-.discount-row {
-  strong {
-    color: #269653;
-  }
-}
-
 .summary-divider {
   height: 1px;
   margin: 22px 0;
   background: #eee9e3;
-}
-
-// Promo Code
-
-.promo-section {
-  h3 {
-    margin-bottom: 13px;
-    color: var(--color-ink);
-    font-size: 13px;
-  }
-}
-
-.promo-input-group {
-  display: flex;
-  gap: 8px;
-
-  input {
-    width: 100%;
-    min-width: 0;
-    padding: 12px;
-    border: 1px solid #e9e2da;
-    border-radius: 9px;
-    outline: none;
-    background: #fff;
-    color: var(--color-ink);
-    font-size: 12px;
-
-    &:focus {
-      border-color: var(--color-primary);
-    }
-
-    &:disabled {
-      background: #f5f3f0;
-      cursor: not-allowed;
-      opacity: 0.6;
-    }
-  }
-
-  button {
-    padding: 0 15px;
-    border: none;
-    border-radius: 9px;
-    background: var(--color-primary);
-    color: #fff;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.3s;
-
-    &:hover:not(:disabled) {
-      background: var(--color-primary-dark);
-    }
-
-    &:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-  }
-}
-
-.applied-promo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px;
-  border: 1px solid #c9e9d2;
-  border-radius: 9px;
-  background: #f0faf3;
-
-  div {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: #287a43;
-    font-size: 12px;
-  }
-
-  button {
-    border: none;
-    background: transparent;
-    color: var(--color-primary);
-    font-size: 11px;
-    cursor: pointer;
-  }
-}
-
-.promo-message {
-  margin-top: 10px;
-  font-size: 11px;
-
-  &.success {
-    color: #287a43;
-  }
-
-  &.error {
-    color: var(--color-primary);
-  }
-}
-
-.promo-hint {
-  margin-top: 10px;
-  color: var(--color-muted);
-  font-size: 10px;
 }
 
 // Total

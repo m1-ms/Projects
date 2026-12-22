@@ -1,7 +1,6 @@
 <section class="cart-page">
   <div class="container">
 
-    <!-- Page Header -->
     <div class="cart-header">
       <div>
         <span class="section-label">
@@ -53,7 +52,6 @@
 
       <div class="cart-layout">
 
-        <!-- Cart Items -->
         <div class="cart-items-section">
 
           <div class="cart-items-header">
@@ -174,7 +172,6 @@
 
         </div>
 
-        <!-- Order Summary -->
         <aside class="order-summary">
 
           <h2>{{ 'cart.orderSummary' | translate }}</h2>
@@ -190,70 +187,6 @@
             <strong>${{ subtotal.toFixed(2) }}</strong>
           </div>
 
-          <!-- Promo Code -->
-          <div class="promo-section">
-
-            <h3>{{ 'cart.havePromoCode' | translate }}</h3>
-
-            @if (!appliedPromo) {
-
-              <div class="promo-input-group">
-
-                <input
-                  type="text"
-                  [placeholder]="'cart.enterPromoCode' | translate"
-                  [value]="promoInput"
-                  (input)="onPromoInput($event)"
-                  [disabled]="hasUnavailableItems || totalItems === 0"
-                />
-
-                <button
-                  type="button"
-                  (click)="applyPromo()"
-                  [disabled]="hasUnavailableItems || totalItems === 0"
-                >
-                  {{ 'cart.apply' | translate }}
-                </button>
-
-              </div>
-
-            } @else {
-
-              <div class="applied-promo">
-                <div>
-                  <span>✓</span>
-                  <strong>{{ appliedPromo }}</strong>
-                </div>
-
-                <button
-                  type="button"
-                  (click)="removePromo()"
-                >
-                  {{ 'cart.remove' | translate }}
-                </button>
-              </div>
-
-            }
-
-            @if (promoMessage) {
-              <p
-                class="promo-message"
-                [class.success]="promoMessageType === 'success'"
-                [class.error]="promoMessageType === 'error'"
-              >
-                {{
-                  promoMessage
-                    | translate: promoMessageParams
-                }}
-              </p>
-            }
-
-            <p class="promo-hint">
-              {{ 'cart.promoHint' | translate }}
-            </p>
-
-          </div>
-
           <div class="summary-divider"></div>
 
           @if (!hasUnavailableItems && totalItems > 0) {
@@ -264,24 +197,8 @@
               <strong>${{ deliveryFee.toFixed(2) }}</strong>
             </div>
 
-            @if (discountAmount > 0) {
-              <div class="summary-row discount-row">
-                <span>
-                  {{
-                    'cart.discountPercentage'
-                      | translate: { percentage: discountPercentage }
-                  }}
-                </span>
-
-                <strong>
-                  -${{ discountAmount.toFixed(2) }}
-                </strong>
-              </div>
-            }
-
             <div class="summary-divider"></div>
 
-            <!-- Total -->
             <div class="summary-total">
               <span>{{ 'cart.totalAmount' | translate }}</span>
 
@@ -337,7 +254,6 @@
 
     } @else {
 
-      <!-- Empty Cart -->
       <div class="empty-cart">
 
         <div class="empty-cart-icon">
