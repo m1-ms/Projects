@@ -22,7 +22,6 @@ export class Login {
   password = '';
 
   showPassword = false;
-  rememberMe = false;
 
   isLoading = false;
 
@@ -65,7 +64,7 @@ export class Login {
           const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
 
           const targetUrl =
-            returnUrl?.startsWith('/') && !returnUrl.startsWith('//') ? returnUrl : '/';
+            returnUrl?.startsWith('/') && !returnUrl.startsWith('//') ? returnUrl : '/menu';
 
           void this.router.navigateByUrl(targetUrl);
         },
