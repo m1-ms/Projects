@@ -12,6 +12,6 @@ import lombok.Setter;
 @NoArgsConstructor
 public class OrderStatusUpdateRequest {
 
-    @NotNull(message = "Order status is required")
+    @NotNull(message = "{order.status.required}")
     private OrderStatus status;
 }

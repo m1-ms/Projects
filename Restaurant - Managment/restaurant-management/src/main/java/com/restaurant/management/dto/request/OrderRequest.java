@@ -1,4 +1,3 @@
-
 package com.restaurant.management.dto.request;
 
 import jakarta.validation.Valid;
@@ -23,38 +22,32 @@ public class OrderRequest {
     @Size(max = 50, message = "{order.products.size}")
     private List<@NotNull @Valid OrderItemRequest> items;
 
-    @NotBlank(message = "Customer name is required")
-    @Size(max = 150, message = "Customer name cannot exceed 150 characters")
+    @NotBlank(message = "{order.customer.name.required}")
+    @Size(max = 150, message = "{order.customer.name.size}")
     private String customerFullName;
 
-    @NotBlank(message = "Customer email is required")
-    @Email(message = "Please provide a valid email address")
-    @Size(max = 254, message = "Customer email cannot exceed 254 characters")
+    @NotBlank(message = "{order.customer.email.required}")
+    @Email(message = "{order.customer.email.invalid}")
+    @Size(max = 254, message = "{order.customer.email.size}")
     private String customerEmail;
 
-    @NotBlank(message = "Customer phone is required")
-    @Size(max = 30, message = "Customer phone cannot exceed 30 characters")
-    @Pattern(
-            regexp = "^\\+?[0-9\\s-]{10,15}$",
-            message = "Please provide a valid phone number"
-    )
+    @NotBlank(message = "{order.customer.phone.required}")
+    @Size(max = 30, message = "{order.customer.phone.size}")
+    @Pattern(regexp = "^\\+?[0-9\\s-]{10,15}$", message = "{order.customer.phone.invalid}")
     private String customerPhone;
 
-    @NotBlank(message = "Delivery city is required")
-    @Size(max = 100, message = "Delivery city cannot exceed 100 characters")
+    @NotBlank(message = "{order.delivery.city.required}")
+    @Size(max = 100, message = "{order.delivery.city.size}")
     private String deliveryCity;
 
-    @NotBlank(message = "Delivery address is required")
-    @Size(max = 500, message = "Delivery address cannot exceed 500 characters")
+    @NotBlank(message = "{order.delivery.address.required}")
+    @Size(max = 500, message = "{order.delivery.address.size}")
     private String deliveryAddress;
 
-    @Size(max = 1000, message = "Delivery notes cannot exceed 1000 characters")
+    @Size(max = 1000, message = "{order.delivery.notes.size}")
     private String deliveryNotes;
 
-    @NotBlank(message = "Payment method is required")
-    @Pattern(
-            regexp = "Cash on Delivery|Card on Delivery",
-            message = "Unsupported payment method"
-    )
+    @NotBlank(message = "{order.payment.required}")
+    @Pattern(regexp = "Cash on Delivery|Card on Delivery", message = "{order.payment.unsupported}")
     private String paymentMethod;
 }
