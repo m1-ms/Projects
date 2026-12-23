@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { finalize } from 'rxjs';
@@ -16,6 +16,7 @@ import {
   styleUrl: './users.scss',
 })
 export class Users implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly userService = inject(AdminUserService);
 
   readonly pageSize = 10;
@@ -35,7 +36,6 @@ export class Users implements OnInit {
   errorMessage = '';
   successMessage = '';
 
-  // User details modal.
   showDetailsModal = false;
   detailsLoading = false;
   detailsError = '';
@@ -45,7 +45,6 @@ export class Users implements OnInit {
     this.loadUsers();
   }
 
-  // Statistics for the currently loaded page.
   get adminUsers(): number {
     return this.users.filter((user) => user.roles.includes('ADMIN')).length;
   }
@@ -54,7 +53,6 @@ export class Users implements OnInit {
     return this.users.filter((user) => user.roles.includes('USER')).length;
   }
 
-  // Build backend filters.
   private getFilters(): AdminUserFilters {
     return {
       key: this.searchTerm.trim() || undefined,
@@ -64,17 +62,12 @@ export class Users implements OnInit {
     };
   }
 
-  // Load users from the backend.
   loadUsers(page = this.currentPage): void {
     if (this.loading || page < 1) {
       return;
     }
 
-    if (
-      this.createdFrom &&
-      this.createdTo &&
-      this.createdFrom > this.createdTo
-    ) {
+    if (this.createdFrom && this.createdTo && this.createdFrom > this.createdTo) {
       this.errorMessage = 'The start date cannot be after the end date.';
       return;
     }
@@ -85,7 +78,12 @@ export class Users implements OnInit {
 
     this.userService
       .getUsers(this.getFilters(), page, this.pageSize)
-      .pipe(finalize(() => (this.loading = false)))
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+          this.cdr.markForCheck();
+        }),
+      )
       .subscribe({
         next: (response) => {
           this.users = response.data.content ?? [];
@@ -104,13 +102,11 @@ export class Users implements OnInit {
             return;
           }
 
-          this.errorMessage =
-            error.error?.message || 'Unable to load users. Please try again.';
+          this.errorMessage = error.error?.message || 'Unable to load users. Please try again.';
         },
       });
   }
 
-  // Search and filtering.
   searchUsers(): void {
     this.currentPage = 1;
     this.loadUsers(1);
@@ -130,7 +126,6 @@ export class Users implements OnInit {
     this.loadUsers(1);
   }
 
-  // Pagination.
   goToPreviousPage(): void {
     if (!this.loading && this.currentPage > 1) {
       this.loadUsers(this.currentPage - 1);
@@ -143,7 +138,6 @@ export class Users implements OnInit {
     }
   }
 
-  // Fetch complete user details.
   openUserDetails(user: AdminUser): void {
     this.showDetailsModal = true;
     this.detailsLoading = true;
@@ -152,15 +146,19 @@ export class Users implements OnInit {
 
     this.userService
       .getUserById(user.id)
-      .pipe(finalize(() => (this.detailsLoading = false)))
+      .pipe(
+        finalize(() => {
+          this.detailsLoading = false;
+          this.cdr.markForCheck();
+        }),
+      )
       .subscribe({
         next: (response) => {
           this.selectedUser = response.data;
         },
         error: (error: HttpErrorResponse) => {
           this.detailsError =
-            error.error?.message ||
-            'Unable to retrieve user details. Please try again.';
+            error.error?.message || 'Unable to retrieve user details. Please try again.';
         },
       });
   }

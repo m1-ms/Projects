@@ -1,13 +1,10 @@
-
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
+import { finalize } from 'rxjs';
 
-import {
-  ContactService,
-  ContactInfo,
-} from '../../../../core/services/contact.service';
+import { ContactService, ContactInfo } from '../../../../core/services/contact.service';
 
 @Component({
   selector: 'app-contacts',
@@ -16,6 +13,7 @@ import {
   styleUrl: './contacts.scss',
 })
 export class Contacts implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly contactService = inject(ContactService);
 
   messages: ContactInfo[] = [];
@@ -57,12 +55,13 @@ export class Contacts implements OnInit {
       return this.messages;
     }
 
-    return this.messages.filter(message =>
-      message.name.toLowerCase().includes(term) ||
-      message.email.toLowerCase().includes(term) ||
-      message.subject.toLowerCase().includes(term) ||
-      message.message.toLowerCase().includes(term) ||
-      message.username.toLowerCase().includes(term)
+    return this.messages.filter(
+      (message) =>
+        message.name.toLowerCase().includes(term) ||
+        message.email.toLowerCase().includes(term) ||
+        message.subject.toLowerCase().includes(term) ||
+        message.message.toLowerCase().includes(term) ||
+        message.username.toLowerCase().includes(term),
     );
   }
 
@@ -70,40 +69,38 @@ export class Contacts implements OnInit {
     this.loading = true;
     this.errorMessage = '';
 
-    this.contactService.getMessages(page, this.pageSize).subscribe({
-      next: response => {
-        this.loading = false;
+    this.contactService
+      .getMessages(page, this.pageSize)
+      .pipe(finalize(() => this.cdr.markForCheck()))
+      .subscribe({
+        next: (response) => {
+          this.loading = false;
 
-        if (!response.success || !response.data) {
+          if (!response.success || !response.data) {
+            this.messages = [];
+            this.errorMessage = response.message || 'Unable to load contact messages.';
+            return;
+          }
+
+          this.messages = response.data.content ?? [];
+          this.page = response.data.page;
+          this.totalElements = response.data.totalElements;
+          this.totalPages = response.data.totalPages;
+        },
+        error: (error: HttpErrorResponse) => {
+          this.loading = false;
           this.messages = [];
-          this.errorMessage =
-            response.message || 'Unable to load contact messages.';
-          return;
-        }
 
-        this.messages = response.data.content ?? [];
-        this.page = response.data.page;
-        this.totalElements = response.data.totalElements;
-        this.totalPages = response.data.totalPages;
-      },
-
-      error: (error: HttpErrorResponse) => {
-        this.loading = false;
-        this.messages = [];
-
-        if (error.status === 401 || error.status === 403) {
-          this.errorMessage =
-            'You are not authorized to view contact messages.';
-        } else if (error.status === 0) {
-          this.errorMessage =
-            'Unable to connect to the server. Please try again.';
-        } else {
-          this.errorMessage =
-            error.error?.message ||
-            'Something went wrong while loading messages.';
-        }
-      },
-    });
+          if (error.status === 401 || error.status === 403) {
+            this.errorMessage = 'You are not authorized to view contact messages.';
+          } else if (error.status === 0) {
+            this.errorMessage = 'Unable to connect to the server. Please try again.';
+          } else {
+            this.errorMessage =
+              error.error?.message || 'Something went wrong while loading messages.';
+          }
+        },
+      });
   }
 
   openMessage(message: ContactInfo): void {
@@ -112,27 +109,25 @@ export class Contacts implements OnInit {
     this.detailsLoading = true;
     this.detailsErrorMessage = '';
 
-    this.contactService.getMessageById(message.id).subscribe({
-      next: response => {
-        this.detailsLoading = false;
+    this.contactService
+      .getMessageById(message.id)
+      .pipe(finalize(() => this.cdr.markForCheck()))
+      .subscribe({
+        next: (response) => {
+          this.detailsLoading = false;
 
-        if (!response.success || !response.data) {
-          this.detailsErrorMessage =
-            response.message || 'Unable to load message details.';
-          return;
-        }
+          if (!response.success || !response.data) {
+            this.detailsErrorMessage = response.message || 'Unable to load message details.';
+            return;
+          }
 
-        this.selectedMessage = response.data;
-      },
-
-      error: (error: HttpErrorResponse) => {
-        this.detailsLoading = false;
-
-        this.detailsErrorMessage =
-          error.error?.message ||
-          'Unable to load message details.';
-      },
-    });
+          this.selectedMessage = response.data;
+        },
+        error: (error: HttpErrorResponse) => {
+          this.detailsLoading = false;
+          this.detailsErrorMessage = error.error?.message || 'Unable to load message details.';
+        },
+      });
   }
 
   closeModal(): void {
@@ -142,9 +137,7 @@ export class Contacts implements OnInit {
   }
 
   deleteMessage(message: ContactInfo): void {
-    const confirmed = confirm(
-      `Are you sure you want to delete the message from ${message.name}?`
-    );
+    const confirmed = confirm(`Are you sure you want to delete the message from ${message.name}?`);
 
     if (!confirmed || this.deletingMessageId !== null) {
       return;
@@ -153,36 +146,32 @@ export class Contacts implements OnInit {
     this.deletingMessageId = message.id;
     this.errorMessage = '';
 
-    this.contactService.deleteMessage(message.id).subscribe({
-      next: response => {
-        this.deletingMessageId = null;
+    this.contactService
+      .deleteMessage(message.id)
+      .pipe(finalize(() => this.cdr.markForCheck()))
+      .subscribe({
+        next: (response) => {
+          this.deletingMessageId = null;
 
-        if (!response.success) {
+          if (!response.success) {
+            this.errorMessage = response.message || 'Unable to delete this message.';
+            return;
+          }
+
+          if (this.selectedMessage?.id === message.id) {
+            this.closeModal();
+          }
+
+          const shouldGoToPreviousPage = this.messages.length === 1 && this.page > 1;
+
+          this.loadMessages(shouldGoToPreviousPage ? this.page - 1 : this.page);
+        },
+        error: (error: HttpErrorResponse) => {
+          this.deletingMessageId = null;
           this.errorMessage =
-            response.message || 'Unable to delete this message.';
-          return;
-        }
-
-        if (this.selectedMessage?.id === message.id) {
-          this.closeModal();
-        }
-
-        const shouldGoToPreviousPage =
-          this.messages.length === 1 && this.page > 1;
-
-        this.loadMessages(
-          shouldGoToPreviousPage ? this.page - 1 : this.page
-        );
-      },
-
-      error: (error: HttpErrorResponse) => {
-        this.deletingMessageId = null;
-
-        this.errorMessage =
-          error.error?.message ||
-          'Something went wrong while deleting the message.';
-      },
-    });
+            error.error?.message || 'Something went wrong while deleting the message.';
+        },
+      });
   }
 
   previousPage(): void {

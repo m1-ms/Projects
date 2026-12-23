@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { finalize } from 'rxjs';
@@ -25,6 +25,7 @@ interface ChefForm {
   styleUrl: './chefs.scss',
 })
 export class Chefs implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly chefService = inject(AdminChefService);
 
   readonly pageSize = 10;
@@ -54,7 +55,6 @@ export class Chefs implements OnInit {
     this.loadChefs();
   }
 
-  // Filter the currently loaded page.
   get filteredChefs(): AdminChef[] {
     const term = this.searchTerm.trim().toLowerCase();
 
@@ -62,9 +62,9 @@ export class Chefs implements OnInit {
       return this.chefs;
     }
 
-    return this.chefs.filter((chef) =>
-      chef.name.toLowerCase().includes(term) ||
-      chef.specialization.toLowerCase().includes(term),
+    return this.chefs.filter(
+      (chef) =>
+        chef.name.toLowerCase().includes(term) || chef.specialization.toLowerCase().includes(term),
     );
   }
 
@@ -79,7 +79,6 @@ export class Chefs implements OnInit {
     };
   }
 
-  // Load chefs from the backend.
   loadChefs(page = this.currentPage): void {
     if (this.loading || page < 1) {
       return;
@@ -90,7 +89,12 @@ export class Chefs implements OnInit {
 
     this.chefService
       .getChefs(page, this.pageSize)
-      .pipe(finalize(() => (this.loading = false)))
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+          this.cdr.markForCheck();
+        }),
+      )
       .subscribe({
         next: (response) => {
           this.chefs = response.data.content ?? [];
@@ -102,13 +106,11 @@ export class Chefs implements OnInit {
           this.chefs = [];
           this.totalPages = 0;
           this.totalChefs = 0;
-          this.errorMessage =
-            error.error?.message || 'Unable to load chefs. Please try again.';
+          this.errorMessage = error.error?.message || 'Unable to load chefs. Please try again.';
         },
       });
   }
 
-  // Pagination.
   goToPreviousPage(): void {
     if (!this.loading && this.currentPage > 1) {
       this.loadChefs(this.currentPage - 1);
@@ -121,7 +123,6 @@ export class Chefs implements OnInit {
     }
   }
 
-  // Open create modal.
   openAddModal(): void {
     this.isEditing = false;
     this.editingId = null;
@@ -130,7 +131,6 @@ export class Chefs implements OnInit {
     this.showModal = true;
   }
 
-  // Open edit modal.
   openEditModal(chef: AdminChef): void {
     this.isEditing = true;
     this.editingId = chef.id;
@@ -157,7 +157,6 @@ export class Chefs implements OnInit {
     this.formData = this.getEmptyForm();
   }
 
-  // Save a new chef or update an existing one.
   saveChef(): void {
     const name = this.formData.name.trim();
     const specialization = this.formData.specialization.trim();
@@ -188,20 +187,23 @@ export class Chefs implements OnInit {
 
     const saveRequest = wasEditing
       ? this.chefService.updateChef({
-        ...request,
-        id: editingId!,
-      })
+          ...request,
+          id: editingId!,
+        })
       : this.chefService.createChef(request);
 
     saveRequest
-      .pipe(finalize(() => (this.saving = false)))
+      .pipe(
+        finalize(() => {
+          this.saving = false;
+          this.cdr.markForCheck();
+        }),
+      )
       .subscribe({
         next: (response) => {
           this.successMessage =
             response.message ||
-            (wasEditing
-              ? 'Chef updated successfully.'
-              : 'Chef created successfully.');
+            (wasEditing ? 'Chef updated successfully.' : 'Chef created successfully.');
 
           this.showModal = false;
           this.formData = this.getEmptyForm();
@@ -213,21 +215,17 @@ export class Chefs implements OnInit {
           this.loadChefs(targetPage);
         },
         error: (error: HttpErrorResponse) => {
-          this.errorMessage =
-            error.error?.message || 'Unable to save chef. Please try again.';
+          this.errorMessage = error.error?.message || 'Unable to save chef. Please try again.';
         },
       });
   }
 
-  // Delete a chef.
   deleteChef(id: number): void {
     if (this.deletingChefId !== null) {
       return;
     }
 
-    const confirmed = confirm(
-      'Are you sure you want to delete this chef?',
-    );
+    const confirmed = confirm('Are you sure you want to delete this chef?');
 
     if (!confirmed) {
       return;
@@ -238,23 +236,24 @@ export class Chefs implements OnInit {
     this.successMessage = '';
 
     const targetPage =
-      this.chefs.length === 1 && this.currentPage > 1
-        ? this.currentPage - 1
-        : this.currentPage;
+      this.chefs.length === 1 && this.currentPage > 1 ? this.currentPage - 1 : this.currentPage;
 
     this.chefService
       .deleteChef(id)
-      .pipe(finalize(() => (this.deletingChefId = null)))
+      .pipe(
+        finalize(() => {
+          this.deletingChefId = null;
+          this.cdr.markForCheck();
+        }),
+      )
       .subscribe({
         next: (response) => {
-          this.successMessage =
-            response.message || 'Chef deleted successfully.';
+          this.successMessage = response.message || 'Chef deleted successfully.';
 
           this.loadChefs(targetPage);
         },
         error: (error: HttpErrorResponse) => {
-          this.errorMessage =
-            error.error?.message || 'Unable to delete chef. Please try again.';
+          this.errorMessage = error.error?.message || 'Unable to delete chef. Please try again.';
         },
       });
   }

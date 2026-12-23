@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
@@ -15,6 +15,7 @@ import {
   styleUrl: './dashboard.scss',
 })
 export class Dashboard implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly dashboardService = inject(AdminDashboardService);
 
   dashboard: AdminDashboardData | null = null;
@@ -67,7 +68,12 @@ export class Dashboard implements OnInit {
 
     this.dashboardService
       .getDashboard()
-      .pipe(finalize(() => (this.loading = false)))
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+          this.cdr.markForCheck();
+        }),
+      )
       .subscribe({
         next: (response) => {
           this.dashboard = response.data;
@@ -75,8 +81,7 @@ export class Dashboard implements OnInit {
         error: (error: HttpErrorResponse) => {
           this.dashboard = null;
           this.errorMessage =
-            error.error?.message ||
-            'Unable to load dashboard data. Please try again.';
+            error.error?.message || 'Unable to load dashboard data. Please try again.';
         },
       });
   }
