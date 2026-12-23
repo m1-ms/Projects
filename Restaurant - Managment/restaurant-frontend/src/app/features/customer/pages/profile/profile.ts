@@ -49,17 +49,11 @@ interface ProfileOrder {
 
 @Component({
   selector: 'app-profile',
-  imports: [
-    RouterLink,
-    DatePipe,
-    DecimalPipe,
-    ReactiveFormsModule,
-  ],
+  imports: [RouterLink, DatePipe, DecimalPipe, ReactiveFormsModule],
   templateUrl: './profile.html',
   styleUrl: './profile.scss',
 })
 export class Profile implements OnInit {
-
   private readonly authService = inject(AuthService);
   private readonly orderService = inject(OrderService);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -78,11 +72,7 @@ export class Profile implements OnInit {
   readonly profileForm = new FormGroup({
     email: new FormControl('', {
       nonNullable: true,
-      validators: [
-        Validators.required,
-        Validators.email,
-        Validators.maxLength(150),
-      ],
+      validators: [Validators.required, Validators.email, Validators.maxLength(150)],
     }),
 
     age: new FormControl(18, {
@@ -97,16 +87,12 @@ export class Profile implements OnInit {
 
     phoneNumber: new FormControl('', {
       nonNullable: true,
-      validators: [
-        Validators.pattern(/^\+?[0-9]{7,15}$/),
-      ],
+      validators: [Validators.pattern(/^\+?[0-9]{7,15}$/)],
     }),
 
     address: new FormControl('', {
       nonNullable: true,
-      validators: [
-        Validators.maxLength(255),
-      ],
+      validators: [Validators.maxLength(255)],
     }),
   });
 
@@ -120,24 +106,18 @@ export class Profile implements OnInit {
   }
 
   get pendingOrders(): number {
-    return this.orders.filter(
-      order => order.status.toLowerCase() === 'pending',
-    ).length;
+    return this.orders.filter((order) => order.status.toLowerCase() === 'pending').length;
   }
 
   get totalSpent(): number {
-    return this.orders.reduce(
-      (total, order) => total + order.total,
-      0,
-    );
+    return this.orders
+      .filter((order) => order.status.toLowerCase() !== 'cancelled')
+      .reduce((total, order) => total + order.total, 0);
   }
 
   get recentOrders(): ProfileOrder[] {
     return [...this.orders]
-      .sort(
-        (a, b) =>
-          new Date(b.date).getTime() - new Date(a.date).getTime(),
-      )
+      .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
       .slice(0, 3);
   }
 
@@ -146,10 +126,7 @@ export class Profile implements OnInit {
 
     if (normalizedStatus === 'pending') return 'pending';
 
-    if (
-      normalizedStatus === 'completed' ||
-      normalizedStatus === 'delivered'
-    ) {
+    if (normalizedStatus === 'completed' || normalizedStatus === 'delivered') {
       return 'completed';
     }
 
@@ -160,10 +137,7 @@ export class Profile implements OnInit {
   }
 
   getItemsCount(order: ProfileOrder): number {
-    return order.items.reduce(
-      (total, item) => total + item.quantity,
-      0,
-    );
+    return order.items.reduce((total, item) => total + item.quantity, 0);
   }
 
   startEditing(): void {
@@ -214,12 +188,13 @@ export class Profile implements OnInit {
     this.errorMessage = '';
     this.successMessage = '';
 
-    this.authService.updateCurrentUser({
-      email: formValue.email.trim(),
-      age: formValue.age,
-      phoneNumber: formValue.phoneNumber.trim(),
-      address: formValue.address.trim(),
-    })
+    this.authService
+      .updateCurrentUser({
+        email: formValue.email.trim(),
+        age: formValue.age,
+        phoneNumber: formValue.phoneNumber.trim(),
+        address: formValue.address.trim(),
+      })
       .pipe(
         finalize(() => {
           this.isSaving = false;
@@ -227,10 +202,9 @@ export class Profile implements OnInit {
         }),
       )
       .subscribe({
-        next: response => {
+        next: (response) => {
           if (!response.success || !response.data) {
-            this.errorMessage =
-              response.message || 'Unable to update your profile.';
+            this.errorMessage = response.message || 'Unable to update your profile.';
             return;
           }
 
@@ -245,16 +219,14 @@ export class Profile implements OnInit {
 
           this.isEditing = false;
 
-          this.successMessage =
-            response.message || 'Profile updated successfully.';
+          this.successMessage = response.message || 'Profile updated successfully.';
 
           this.cdr.detectChanges();
         },
 
-        error: error => {
+        error: (error) => {
           this.errorMessage =
-            error?.error?.message ||
-            'Unable to save your changes. Please try again.';
+            error?.error?.message || 'Unable to save your changes. Please try again.';
 
           this.cdr.detectChanges();
         },
@@ -265,7 +237,8 @@ export class Profile implements OnInit {
     this.isLoading = true;
     this.errorMessage = '';
 
-    this.authService.getCurrentUser()
+    this.authService
+      .getCurrentUser()
       .pipe(
         finalize(() => {
           this.isLoading = false;
@@ -273,10 +246,9 @@ export class Profile implements OnInit {
         }),
       )
       .subscribe({
-        next: response => {
+        next: (response) => {
           if (!response.success || !response.data) {
-            this.errorMessage =
-              response.message || 'Unable to load your profile.';
+            this.errorMessage = response.message || 'Unable to load your profile.';
             return;
           }
 
@@ -290,10 +262,9 @@ export class Profile implements OnInit {
           });
         },
 
-        error: error => {
+        error: (error) => {
           this.errorMessage =
-            error?.error?.message ||
-            'Unable to load your profile. Please try again.';
+            error?.error?.message || 'Unable to load your profile. Please try again.';
         },
       });
   }
@@ -301,9 +272,10 @@ export class Profile implements OnInit {
   private loadOrders(): void {
     const pageSize = 50;
 
-    this.orderService.getMyOrders(1, pageSize)
+    this.orderService
+      .getMyOrders(1, pageSize)
       .pipe(
-        switchMap(firstResponse => {
+        switchMap((firstResponse) => {
           if (!firstResponse.success || !firstResponse.data) {
             return of([] as ApiOrder[]);
           }
@@ -315,30 +287,19 @@ export class Profile implements OnInit {
             return of(allOrders);
           }
 
-          const remainingRequests = Array.from(
-            { length: totalPages - 1 },
-            (_, index) =>
-              this.orderService.getMyOrders(index + 2, pageSize),
+          const remainingRequests = Array.from({ length: totalPages - 1 }, (_, index) =>
+            this.orderService.getMyOrders(index + 2, pageSize),
           );
 
           return forkJoin(remainingRequests).pipe(
-            map(responses => {
-              const allResponses = [
-                firstResponse,
-                ...responses,
-              ];
+            map((responses) => {
+              const allResponses = [firstResponse, ...responses];
 
-              if (
-                allResponses.some(
-                  response => !response.success || !response.data,
-                )
-              ) {
+              if (allResponses.some((response) => !response.success || !response.data)) {
                 throw new Error('Unable to load all order pages.');
               }
 
-              return allResponses.flatMap(
-                response => response.data.content,
-              );
+              return allResponses.flatMap((response) => response.data.content);
             }),
           );
         }),
@@ -348,10 +309,8 @@ export class Profile implements OnInit {
         }),
       )
       .subscribe({
-        next: allOrders => {
-          this.orders = allOrders.map(order =>
-            this.mapOrder(order),
-          );
+        next: (allOrders) => {
+          this.orders = allOrders.map((order) => this.mapOrder(order));
 
           this.cdr.detectChanges();
         },
@@ -369,12 +328,13 @@ export class Profile implements OnInit {
       code: order.code,
       date: order.createdDate,
 
-      items: (order.items ?? []).map(item => ({
+      items: (order.items ?? []).map((item) => ({
         id: item.id,
         name: item.name,
         quantity: item.quantity,
         price: item.unitPrice,
-        image: item.imagePath ||
+        image:
+          item.imagePath ||
           'https://images.unsplash.com/photo-1546549032-9571cd6b27df?w=700&auto=format&fit=crop&q=85',
       })),
 
