@@ -1,4 +1,3 @@
-
 import { inject, Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -40,7 +39,13 @@ export interface PopularCategory {
 export interface PopularCategoriesApiResponse {
   success: boolean;
   message: string;
-  data: PopularCategory[];
+  data: {
+    content: PopularCategory[];
+    page: number;
+    size: number;
+    totalElements: number;
+    totalPages: number;
+  };
 }
 
 @Injectable({
@@ -49,26 +54,17 @@ export interface PopularCategoriesApiResponse {
 export class CategoryService {
   private http = inject(HttpClient);
 
-  private readonly apiUrl =
-    API_CONFIG.baseUrl + API_CONFIG.endpoints.categories;
+  private readonly apiUrl = API_CONFIG.baseUrl + API_CONFIG.endpoints.categories;
 
-  getCategories(
-    page = 1,
-    size = 50,
-  ): Observable<CategoryApiResponse> {
-    const params = new HttpParams()
-      .set('page', page)
-      .set('size', size);
+  getCategories(page = 1, size = 50): Observable<CategoryApiResponse> {
+    const params = new HttpParams().set('page', page).set('size', size);
 
-    return this.http.get<CategoryApiResponse>(
-      this.apiUrl,
-      { params },
-    );
+    return this.http.get<CategoryApiResponse>(this.apiUrl, { params });
   }
 
-  getPopularCategories(): Observable<PopularCategoriesApiResponse> {
-    return this.http.get<PopularCategoriesApiResponse>(
-      `${this.apiUrl}/popular`,
-    );
+  getPopularCategories(page = 1, size = 50): Observable<PopularCategoriesApiResponse> {
+    const params = new HttpParams().set('page', page).set('size', size);
+
+    return this.http.get<PopularCategoriesApiResponse>(`${this.apiUrl}/popular`, { params });
   }
 }

@@ -23,7 +23,7 @@ public interface CategoryService {
 
     List<CategoryResponse> updateAll(List<CategoryUpdateRequest> requests);
 
-    List<PopularCategoryResponse> getPopularCategories();
+    PageResponse<PopularCategoryResponse> getPopularCategories(int page, int size);
 
     void delete(Long id);
 

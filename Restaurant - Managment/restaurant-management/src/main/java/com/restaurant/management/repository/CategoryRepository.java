@@ -28,7 +28,7 @@ public interface CategoryRepository extends JpaRepository<Category, Long>, JpaSp
     List<Category> findTop5ByOrderByIdDesc();
 
 
-    @Query("""
+    @Query(value = """
             select c.id as id,
                    c.name as name,
                    c.logo as logo,
@@ -40,8 +40,9 @@ public interface CategoryRepository extends JpaRepository<Category, Long>, JpaSp
             where c.popular = true
             group by c.id, c.name, c.logo, c.flag, c.imagePath
             order by c.name
-            """)
-    List<PopularCategoryView> findPopularCategories();
+            """,
+            countQuery = "select count(c) from Category c where c.popular = true")
+    Page<PopularCategoryView> findPopularCategories(Pageable pageable);
 
     interface PopularCategoryView {
         Long getId();

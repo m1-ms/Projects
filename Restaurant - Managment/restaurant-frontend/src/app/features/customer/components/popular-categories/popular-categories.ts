@@ -26,7 +26,7 @@ export class PopularCategories implements OnInit {
   private loadPopularCategories(): void {
     this.categoryService.getPopularCategories().subscribe({
       next: (response) => {
-        this.categories = Array.isArray(response.data) ? response.data : [];
+        this.categories = response.data?.content ?? [];
 
         this.loading = false;
         this.cdr.detectChanges();

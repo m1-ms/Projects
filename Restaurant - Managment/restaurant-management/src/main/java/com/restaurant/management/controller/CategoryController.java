@@ -50,10 +50,12 @@ public class CategoryController {
     }
 
     @GetMapping("/popular")
-    public ResponseEntity<ApiResponse<List<PopularCategoryResponse>>> getPopularCategories() {
+    public ResponseEntity<ApiResponse<PageResponse<PopularCategoryResponse>>> getPopularCategories(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size) {
         return ResponseEntity.ok(ApiResponse.success(
                 messages.get("success.retrieved"),
-                categoryService.getPopularCategories()));
+                categoryService.getPopularCategories(page, size)));
     }
 
     @GetMapping("/search")

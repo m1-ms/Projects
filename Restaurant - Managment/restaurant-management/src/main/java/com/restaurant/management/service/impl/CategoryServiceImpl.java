@@ -56,9 +56,10 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<PopularCategoryResponse> getPopularCategories() {
-        return categoryRepository.findPopularCategories()
-                .stream()
+    public PageResponse<PopularCategoryResponse> getPopularCategories(int page, int size) {
+        Pageable pageable = PaginationUtil.toPageable(page, size, Sort.unsorted());
+
+        Page<PopularCategoryResponse> result = categoryRepository.findPopularCategories(pageable)
                 .map(category -> PopularCategoryResponse.builder()
                         .id(category.getId())
                         .name(category.getName())
@@ -66,8 +67,9 @@ public class CategoryServiceImpl implements CategoryService {
                         .flag(category.getFlag())
                         .imagePath(category.getImagePath())
                         .productCount(category.getProductCount())
-                        .build())
-                .toList();
+                        .build());
+
+        return PageResponse.from(result);
     }
 
     @Override
