@@ -1,7 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
+import { finalize } from 'rxjs';
 
 import { AuthService } from '../../../../core/services/auth.service';
 import { NotificationService } from '../../../../core/services/notification';
@@ -13,6 +14,7 @@ import { NotificationService } from '../../../../core/services/notification';
   styleUrl: './login.scss',
 })
 export class Login {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly authService = inject(AuthService);
   private readonly notificationService = inject(NotificationService);
   private readonly router = inject(Router);
@@ -50,6 +52,7 @@ export class Login {
         username: this.username.trim(),
         password: this.password,
       })
+      .pipe(finalize(() => this.cdr.markForCheck()))
       .subscribe({
         next: (response) => {
           this.isLoading = false;

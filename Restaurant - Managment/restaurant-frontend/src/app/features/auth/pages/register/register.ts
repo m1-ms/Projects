@@ -1,12 +1,8 @@
-
-import {
-  Component,
-  inject
-} from '@angular/core';
-
+import { Component, inject, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
+import { finalize } from 'rxjs';
 
 import { AuthService } from '../../../../core/services/auth.service';
 import { NotificationService } from '../../../../core/services/notification';
@@ -18,6 +14,7 @@ import { NotificationService } from '../../../../core/services/notification';
   styleUrl: './register.scss',
 })
 export class Register {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly notificationService = inject(NotificationService);
@@ -114,49 +111,50 @@ export class Register {
 
     this.isSubmitting = true;
 
-    this.authService.signup({
-      username: this.username.trim(),
-      email: this.email.trim(),
-      password: this.password,
-      age: this.age
-    }).subscribe({
-      next: (response) => {
-        this.isSubmitting = false;
+    this.authService
+      .signup({
+        username: this.username.trim(),
+        email: this.email.trim(),
+        password: this.password,
+        age: this.age,
+      })
+      .pipe(finalize(() => this.cdr.markForCheck()))
+      .subscribe({
+        next: (response) => {
+          this.isSubmitting = false;
 
-        if (response.success) {
-          this.notificationService.success(
-            response.message || 'Account created successfully.',
-            5000
-          );
+          if (response.success) {
+            this.notificationService.success(
+              response.message || 'Account created successfully.',
+              5000,
+            );
 
-          this.successTimer = setTimeout(() => {
-            this.router.navigate(['/login']);
-          }, 5000);
+            this.successTimer = setTimeout(() => {
+              this.router.navigate(['/login']);
+            }, 5000);
 
-          return;
-        }
+            return;
+          }
 
-        this.showError(response.message || 'Registration failed.');
-      },
+          this.showError(response.message || 'Registration failed.');
+        },
 
-      error: (error: HttpErrorResponse) => {
-        this.isSubmitting = false;
+        error: (error: HttpErrorResponse) => {
+          this.isSubmitting = false;
 
-        const apiMessage = error.error?.message;
-        const validationErrors = error.error?.errors;
+          const apiMessage = error.error?.message;
+          const validationErrors = error.error?.errors;
 
-        if (validationErrors) {
-          this.showError(Object.values(validationErrors).join(' '));
-        } else if (apiMessage) {
-          this.showError(apiMessage);
-        } else if (error.status === 0) {
-          this.showError(
-            'Unable to connect to the server. Please try again.'
-          );
-        } else {
-          this.showError('Registration failed. Please try again.');
-        }
-      }
-    });
+          if (validationErrors) {
+            this.showError(Object.values(validationErrors).join(' '));
+          } else if (apiMessage) {
+            this.showError(apiMessage);
+          } else if (error.status === 0) {
+            this.showError('Unable to connect to the server. Please try again.');
+          } else {
+            this.showError('Registration failed. Please try again.');
+          }
+        },
+      });
   }
 }
