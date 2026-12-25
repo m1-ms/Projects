@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -32,6 +32,7 @@ interface CustomerDetails {
   styleUrl: './checkout.scss',
 })
 export class Checkout {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly cartService = inject(CartService);
   private readonly authService = inject(AuthService);
   private readonly orderService = inject(OrderService);
@@ -136,6 +137,7 @@ export class Checkout {
       .pipe(
         finalize(() => {
           this.isSubmitting = false;
+          this.cdr.markForCheck();
         }),
       )
       .subscribe({

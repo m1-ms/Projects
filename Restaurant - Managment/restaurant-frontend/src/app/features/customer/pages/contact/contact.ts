@@ -1,8 +1,8 @@
-
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router} from '@angular/router';
+import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
+import { finalize } from 'rxjs';
 
 import { AuthService } from '../../../../core/services/auth.service';
 import { ContactService } from '../../../../core/services/contact.service';
@@ -14,6 +14,7 @@ import { ContactService } from '../../../../core/services/contact.service';
   styleUrl: './contact.scss',
 })
 export class Contacts implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   private readonly contactService = inject(ContactService);
@@ -41,12 +42,7 @@ export class Contacts implements OnInit {
     this.successMessage = '';
     this.loginRequired = false;
 
-    if (
-      !this.name.trim() ||
-      !this.email.trim() ||
-      !this.subject.trim() ||
-      !this.message.trim()
-    ) {
+    if (!this.name.trim() || !this.email.trim() || !this.subject.trim() || !this.message.trim()) {
       this.errorMessage = 'Please fill in all fields.';
       return;
     }
@@ -65,49 +61,48 @@ export class Contacts implements OnInit {
 
     this.loading = true;
 
-    this.contactService.sendMessage({
-      name: this.name.trim(),
-      email: this.email.trim(),
-      subject: this.subject.trim(),
-      message: this.message.trim(),
-    }).subscribe({
-      next: response => {
-        this.loading = false;
+    this.contactService
+      .sendMessage({
+        name: this.name.trim(),
+        email: this.email.trim(),
+        subject: this.subject.trim(),
+        message: this.message.trim(),
+      })
+      .pipe(finalize(() => this.cdr.markForCheck()))
+      .subscribe({
+        next: (response) => {
+          this.loading = false;
 
-        if (!response.success) {
+          if (!response.success) {
+            this.errorMessage = response.message || 'Unable to send your message.';
+            return;
+          }
+
+          this.submitted = true;
+          this.successMessage = response.message || 'Your message has been sent successfully.';
+
+          this.clearDraft();
+          this.resetForm();
+        },
+
+        error: (error: HttpErrorResponse) => {
+          this.loading = false;
+
+          if (error.status === 401 || error.status === 403) {
+            this.saveDraft();
+            this.loginRequired = true;
+            return;
+          }
+
+          if (error.status === 0) {
+            this.errorMessage = 'Unable to connect to the server. Please try again.';
+            return;
+          }
+
           this.errorMessage =
-            response.message || 'Unable to send your message.';
-          return;
-        }
-
-        this.submitted = true;
-        this.successMessage =
-          response.message || 'Your message has been sent successfully.';
-
-        this.clearDraft();
-        this.resetForm();
-      },
-
-      error: (error: HttpErrorResponse) => {
-        this.loading = false;
-
-        if (error.status === 401 || error.status === 403) {
-          this.saveDraft();
-          this.loginRequired = true;
-          return;
-        }
-
-        if (error.status === 0) {
-          this.errorMessage =
-            'Unable to connect to the server. Please try again.';
-          return;
-        }
-
-        this.errorMessage =
-          error.error?.message ||
-          'Something went wrong while sending your message.';
-      },
-    });
+            error.error?.message || 'Something went wrong while sending your message.';
+        },
+      });
   }
 
   goToLogin(): void {
