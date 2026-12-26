@@ -84,7 +84,7 @@ public interface ProductRepository extends JpaRepository<Product, Long>,
     List<Product> findTop5ByOrderByIdDesc();
 
     @EntityGraph(attributePaths = "category")
-    List<Product> findByFeaturedTrueAndActiveTrueOrderByNameAsc();
+    Page<Product> findByFeaturedTrueAndActiveTrue(Pageable pageable);
 
     boolean existsByCategoryId(Long categoryId);
 }

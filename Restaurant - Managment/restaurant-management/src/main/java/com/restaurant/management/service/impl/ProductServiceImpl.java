@@ -166,11 +166,13 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ProductResponse> getFeaturedProducts() {
-        List<Product> products =
-                productRepository.findByFeaturedTrueAndActiveTrueOrderByNameAsc();
+    public PageResponse<ProductResponse> getFeaturedProducts(int page, int size) {
+        Pageable pageable = PaginationUtil.toPageable(
+                page, size, Sort.by(Sort.Direction.ASC, "name"));
 
-        return productMapper.toResponseList(products);
+        return PageResponse.from(
+                productRepository.findByFeaturedTrueAndActiveTrue(pageable)
+                        .map(productMapper::toResponse));
     }
 
     @Override

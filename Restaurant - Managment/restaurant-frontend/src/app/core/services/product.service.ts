@@ -77,9 +77,17 @@ export class ProductService {
     );
   }
 
-  getFeaturedProducts(): Observable<ApiResponse<Product[]>> {
-    return this.http.get<ApiResponse<Product[]>>(
+  getFeaturedProducts(
+    page: number = 1,
+    size: number = 50,
+  ): Observable<ApiResponse<ProductPage>> {
+    const params = new HttpParams()
+      .set('page', page)
+      .set('size', size);
+
+    return this.http.get<ApiResponse<ProductPage>>(
       `${this.apiUrl}/featured`,
+      { params },
     );
   }
 

@@ -61,7 +61,7 @@ export class FeaturedDishes implements OnInit {
 
     this.productService.getFeaturedProducts().subscribe({
       next: (response) => {
-        const backendProducts = response.data ?? [];
+        const backendProducts = response.data?.content ?? [];
 
         this.products = backendProducts.map(
           (product: Product) => this.mapProduct(product),

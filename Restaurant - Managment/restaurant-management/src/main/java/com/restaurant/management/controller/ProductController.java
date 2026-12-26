@@ -105,10 +105,12 @@ public class ProductController {
     }
 
     @GetMapping("/featured")
-    public ResponseEntity<ApiResponse<List<ProductResponse>>> getFeaturedProducts() {
+    public ResponseEntity<ApiResponse<PageResponse<ProductResponse>>> getFeaturedProducts(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "10") int size) {
         return ResponseEntity.ok(ApiResponse.success(
                 messages.get("success.retrieved"),
-                productService.getFeaturedProducts()
+                productService.getFeaturedProducts(page, size)
         ));
     }
 

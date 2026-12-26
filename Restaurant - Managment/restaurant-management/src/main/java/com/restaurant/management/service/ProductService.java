@@ -30,7 +30,7 @@ public interface ProductService {
             Long categoryId, String key, int page, int size
     );
 
-    List<ProductResponse> getFeaturedProducts();
+    PageResponse<ProductResponse> getFeaturedProducts(int page, int size);
 
     ProductResponse save(ProductRequest request);
 
