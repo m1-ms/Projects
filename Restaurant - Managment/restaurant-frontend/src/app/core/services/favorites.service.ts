@@ -1,4 +1,3 @@
-
 import {
   Injectable,
   computed,
@@ -8,7 +7,7 @@ import {
 } from '@angular/core';
 
 import { HttpClient } from '@angular/common/http';
-import { Observable, Subscription, finalize } from 'rxjs';
+import { EMPTY, Observable, Subscription, expand, finalize, reduce } from 'rxjs';
 
 import { AuthService } from './auth.service';
 import { API_CONFIG } from '../api.config';
@@ -31,6 +30,12 @@ interface ProductResponse {
   price: number;
   categoryName: string | null;
   imagePath: string | null;
+}
+
+interface PageData<T> {
+  content: T[];
+  page: number;
+  totalPages: number;
 }
 
 interface ApiResponse<T> {
@@ -97,7 +102,7 @@ export class FavoritesService {
     }
 
     this.sendMutation(
-      this.http.post<ApiResponse<ProductResponse[]>>(
+      this.http.post<ApiResponse<null>>(
         `${this.apiUrl}/${product.id}`,
         {}
       )
@@ -110,7 +115,7 @@ export class FavoritesService {
     }
 
     this.sendMutation(
-      this.http.delete<ApiResponse<ProductResponse[]>>(
+      this.http.delete<ApiResponse<null>>(
         `${this.apiUrl}/${productId}`
       )
     );
@@ -122,7 +127,7 @@ export class FavoritesService {
     }
 
     this.sendMutation(
-      this.http.delete<ApiResponse<ProductResponse[]>>(
+      this.http.delete<ApiResponse<null>>(
         this.apiUrl
       )
     );
@@ -136,41 +141,51 @@ export class FavoritesService {
     this.loadFavorites();
   }
 
-  private loadFavorites(): Subscription {
-    this.loading.set(true);
+  private loadFavorites(showLoading = true): Subscription {
+    this.loading.set(showLoading);
     this.error.set(null);
 
-    return this.http
-      .get<ApiResponse<ProductResponse[]>>(this.apiUrl)
+    return this.fetchPage(1)
       .pipe(
+        expand(response =>
+          response.data.page < response.data.totalPages
+            ? this.fetchPage(response.data.page + 1)
+            : EMPTY
+        ),
+        reduce(
+          (all, response) => all.concat(response.data.content),
+          [] as ProductResponse[]
+        ),
         finalize(() => this.loading.set(false))
       )
       .subscribe({
-        next: response => this.handleResponse(response),
+        next: products => this.setFavorites(products),
         error: error => this.handleError(error),
       });
   }
 
+  private fetchPage(
+    page: number
+  ): Observable<ApiResponse<PageData<ProductResponse>>> {
+    return this.http.get<ApiResponse<PageData<ProductResponse>>>(
+      this.apiUrl,
+      { params: { page, size: 50 } }
+    );
+  }
+
   private sendMutation(
-    request: Observable<ApiResponse<ProductResponse[]>>
+    request: Observable<ApiResponse<null>>
   ): void {
     this.error.set(null);
 
     request.subscribe({
-      next: response => this.handleResponse(response),
+      next: () => this.loadFavorites(false),
       error: error => this.handleError(error),
     });
   }
 
-  private handleResponse(
-    response: ApiResponse<ProductResponse[]>
-  ): void {
-    if (!response.success || !Array.isArray(response.data)) {
-      this.error.set('Failed to load favorites.');
-      return;
-    }
-
-    const products: FavoriteProduct[] = response.data.map(product => ({
+  private setFavorites(items: ProductResponse[]): void {
+    const products: FavoriteProduct[] = items.map(product => ({
       id: product.id,
       name: product.name,
       description: product.description ?? '',

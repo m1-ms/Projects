@@ -1,16 +1,15 @@
 package com.restaurant.management.service;
 
+import com.restaurant.management.dto.response.PageResponse;
 import com.restaurant.management.dto.response.ProductResponse;
-
-import java.util.List;
 
 public interface FavoriteService {
 
-    List<ProductResponse> getFavorites();
+    PageResponse<ProductResponse> getFavorites(int page, int size);
 
-    List<ProductResponse> addFavorite(Long productId);
+    void addFavorite(Long productId);
 
-    List<ProductResponse> removeFavorite(Long productId);
+    void removeFavorite(Long productId);
 
-    List<ProductResponse> clearFavorites();
+    void clearFavorites();
 }

@@ -1,12 +1,13 @@
 package com.restaurant.management.repository;
 
 import com.restaurant.management.entity.RestaurantFavorite;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
-import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -17,8 +18,9 @@ public interface RestaurantFavoriteRepository
             "product",
             "product.category"
     })
-    List<RestaurantFavorite> findAllByUser_IdAndProduct_ActiveTrueOrderByIdDesc(
-            Long userId
+    Page<RestaurantFavorite> findByUser_IdAndProduct_ActiveTrue(
+            Long userId,
+            Pageable pageable
     );
 
     Optional<RestaurantFavorite> findByUser_IdAndProduct_Id(
