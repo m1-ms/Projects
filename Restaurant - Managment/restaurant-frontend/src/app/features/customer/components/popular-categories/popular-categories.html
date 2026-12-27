@@ -44,6 +44,7 @@
         @for (category of categories; track category.id) {
           <a
             routerLink="/menu"
+            [queryParams]="{ category: category.id }"
             class="category-card"
             [attr.aria-label]="'Browse ' + category.name"
           >

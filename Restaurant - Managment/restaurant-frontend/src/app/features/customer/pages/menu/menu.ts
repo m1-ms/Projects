@@ -1,43 +1,20 @@
-import {
-  Component,
-  DestroyRef,
-  inject,
-  OnInit,
-  ChangeDetectorRef,
-} from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 
-import {
-  ActivatedRoute,
-  Router,
-  RouterLink,
-} from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import {
-  debounceTime,
-  Subject,
-  Subscription,
-} from 'rxjs';
+import { debounceTime, Subject, Subscription } from 'rxjs';
 
 import { CartService } from '../../../../core/services/cart.service';
 
-import {
-  FavoriteProduct,
-  FavoritesService,
-} from '../../../../core/services/favorites.service';
+import { FavoriteProduct, FavoritesService } from '../../../../core/services/favorites.service';
 
-import {
-  ProductService,
-  Product,
-} from '../../../../core/services/product.service';
+import { ProductService, Product } from '../../../../core/services/product.service';
 
-import {
-  Category,
-  CategoryService,
-} from '../../../../core/services/category.service';
+import { Category, CategoryService } from '../../../../core/services/category.service';
 
 export interface MenuProduct {
   id: number;
@@ -86,9 +63,7 @@ export class Menu implements OnInit {
   totalPages = 0;
   totalElements = 0;
 
-  categories: MenuCategory[] = [
-    { id: null, name: 'All' },
-  ];
+  categories: MenuCategory[] = [{ id: null, name: 'All' }];
 
   products: MenuProduct[] = [];
 
@@ -97,31 +72,30 @@ export class Menu implements OnInit {
 
   ngOnInit(): void {
     this.searchSubject
-      .pipe(
-        debounceTime(350),
-        takeUntilDestroyed(this.destroyRef),
-      )
+      .pipe(debounceTime(350), takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
         this.loadProducts(1);
       });
 
-    this.route.queryParamMap
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(params => {
-        const requestedPage = Number(params.get('page'));
+    let initialized = false;
 
-        const page =
-          Number.isInteger(requestedPage) && requestedPage > 0
-            ? requestedPage
-            : 1;
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const requestedPage = Number(params.get('page'));
 
-        if (
-          page !== this.currentPage ||
-          (this.products.length === 0 && !this.loading)
-        ) {
-          this.loadProducts(page, false);
-        }
-      });
+      const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+
+      const requestedCategory = Number(params.get('category'));
+
+      const categoryId =
+        Number.isInteger(requestedCategory) && requestedCategory > 0 ? requestedCategory : null;
+
+      if (!initialized || page !== this.currentPage || categoryId !== this.selectedCategoryId) {
+        initialized = true;
+        this.selectedCategoryId = categoryId;
+        this.updateSelectedCategoryName();
+        this.loadProducts(page, false);
+      }
+    });
 
     this.loadCategories();
   }
@@ -131,35 +105,36 @@ export class Menu implements OnInit {
       .getCategories(1, 50)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: response => {
-          const backendCategories: Category[] =
-            response.data?.content ?? [];
+        next: (response) => {
+          const backendCategories: Category[] = response.data?.content ?? [];
 
           this.categories = [
             { id: null, name: 'All' },
             ...backendCategories
-              .filter(
-                category => category.name.trim().toLowerCase() !== 'all',
-              )
-              .map(category => ({
+              .filter((category) => category.name.trim().toLowerCase() !== 'all')
+              .map((category) => ({
                 id: category.id,
                 name: category.name,
               })),
           ];
 
+          this.updateSelectedCategoryName();
           this.cdr.detectChanges();
         },
 
-        error: error => {
+        error: (error) => {
           console.error('Failed to load categories:', error);
 
-          this.categories = [
-            { id: null, name: 'All' },
-          ];
+          this.categories = [{ id: null, name: 'All' }];
 
           this.cdr.detectChanges();
         },
       });
+  }
+
+  private updateSelectedCategoryName(): void {
+    this.selectedCategory =
+      this.categories.find((category) => category.id === this.selectedCategoryId)?.name ?? '';
   }
 
   loadProducts(page = 1, updateUrl = true): void {
@@ -172,6 +147,7 @@ export class Menu implements OnInit {
         relativeTo: this.route,
         queryParams: {
           page: page > 1 ? page : null,
+          category: this.selectedCategoryId,
         },
         queryParamsHandling: 'merge',
       });
@@ -189,11 +165,11 @@ export class Menu implements OnInit {
       )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: response => {
+        next: (response) => {
           const pageData = response.data;
 
-          this.products = (pageData.content ?? []).map(
-            (product: Product) => this.mapProduct(product),
+          this.products = (pageData.content ?? []).map((product: Product) =>
+            this.mapProduct(product),
           );
 
           this.currentPage = pageData.page;
@@ -204,7 +180,7 @@ export class Menu implements OnInit {
           this.cdr.detectChanges();
         },
 
-        error: error => {
+        error: (error) => {
           if (error.status === 404) {
             this.products = [];
             this.totalElements = 0;
@@ -255,10 +231,7 @@ export class Menu implements OnInit {
   }
 
   get displayedRangeEnd(): number {
-    return Math.min(
-      this.currentPage * this.pageSize,
-      this.totalElements,
-    );
+    return Math.min(this.currentPage * this.pageSize, this.totalElements);
   }
 
   get visiblePages(): number[] {
@@ -271,10 +244,7 @@ export class Menu implements OnInit {
 
     start = Math.max(1, end - 4);
 
-    return Array.from(
-      { length: end - start + 1 },
-      (_, index) => start + index,
-    );
+    return Array.from({ length: end - start + 1 }, (_, index) => start + index);
   }
 
   get cartCount(): number {
@@ -302,12 +272,7 @@ export class Menu implements OnInit {
   }
 
   goToPage(page: number): void {
-    if (
-      page < 1 ||
-      page > this.totalPages ||
-      page === this.currentPage ||
-      this.loading
-    ) {
+    if (page < 1 || page > this.totalPages || page === this.currentPage || this.loading) {
       return;
     }
 
@@ -315,9 +280,10 @@ export class Menu implements OnInit {
   }
 
   getProductQuantity(productId: number): number {
-    return this.cartService.items().find(
-      item => item.id === productId && !item.selectedSize,
-    )?.quantity ?? 0;
+    return (
+      this.cartService.items().find((item) => item.id === productId && !item.selectedSize)
+        ?.quantity ?? 0
+    );
   }
 
   addToCart(product: MenuProduct): void {
