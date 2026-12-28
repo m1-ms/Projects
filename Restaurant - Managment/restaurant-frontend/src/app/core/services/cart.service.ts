@@ -106,6 +106,9 @@ export class CartService {
   readonly hasUnavailableItems = computed(() => this.unavailableItems().length > 0);
 
   constructor() {
+    this.clearGuestCartAfterBrowserClose();
+    this.followOtherTabs();
+
     effect(() => {
       const message = this.errorSignal();
 
@@ -139,6 +142,26 @@ export class CartService {
       .subscribe((cart) => {
         this.applyCart(cart);
       });
+  }
+
+  // A session cookie is shared by all tabs and removed when the browser closes.
+  private clearGuestCartAfterBrowserClose(): void {
+    try {
+      if (!document.cookie.split('; ').includes('rovika_browser_open=1')) {
+        localStorage.removeItem(this.guestCartKey);
+        document.cookie = 'rovika_browser_open=1; path=/; SameSite=Lax';
+      }
+    } catch {
+      // The cart still works without browser storage.
+    }
+  }
+
+  private followOtherTabs(): void {
+    window.addEventListener('storage', event => {
+      if (event.key === this.guestCartKey && !this.authService.currentUser()) {
+        this.applyCart(this.guestCart());
+      }
+    });
   }
 
   addItem(product: CartProduct, quantity = 1, selectedSize?: string): void {

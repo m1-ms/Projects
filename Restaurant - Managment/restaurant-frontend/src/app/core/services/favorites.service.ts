@@ -7,7 +7,8 @@ import {
 } from '@angular/core';
 
 import { HttpClient } from '@angular/common/http';
-import { EMPTY, Observable, Subscription, expand, finalize, reduce } from 'rxjs';
+import { Router } from '@angular/router';
+import { EMPTY, Observable, Subscription, catchError, expand, finalize, of, reduce, switchMap } from 'rxjs';
 
 import { AuthService } from './auth.service';
 import { API_CONFIG } from '../api.config';
@@ -50,6 +51,8 @@ interface ApiResponse<T> {
 export class FavoritesService {
   private readonly http = inject(HttpClient);
   private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly pendingKey = 'rovika_pending_favorite';
 
   private readonly apiUrl = `${API_CONFIG.baseUrl}/favorites`;
 
@@ -79,7 +82,7 @@ export class FavoritesService {
         return;
       }
 
-      const subscription = this.loadFavorites();
+      const subscription = this.loadFavorites(true, this.takePendingFavorite());
 
       onCleanup(() => subscription.unsubscribe());
     });
@@ -93,6 +96,11 @@ export class FavoritesService {
 
   toggleFavorite(product: FavoriteProduct): void {
     if (!this.authService.getUser()) {
+      sessionStorage.setItem(this.pendingKey, String(product.id));
+
+      void this.router.navigate(['/login'], {
+        queryParams: { returnUrl: this.router.url },
+      });
       return;
     }
 
@@ -141,12 +149,23 @@ export class FavoritesService {
     this.loadFavorites();
   }
 
-  private loadFavorites(showLoading = true): Subscription {
+  private takePendingFavorite(): number | null {
+    const id = Number(sessionStorage.getItem(this.pendingKey));
+    sessionStorage.removeItem(this.pendingKey);
+    return id > 0 ? id : null;
+  }
+
+  private loadFavorites(showLoading = true, pendingId: number | null = null): Subscription {
     this.loading.set(showLoading);
     this.error.set(null);
 
-    return this.fetchPage(1)
+    const addPending = pendingId
+      ? this.http.post(`${this.apiUrl}/${pendingId}`, {}).pipe(catchError(() => of(null)))
+      : of(null);
+
+    return addPending
       .pipe(
+        switchMap(() => this.fetchPage(1)),
         expand(response =>
           response.data.page < response.data.totalPages
             ? this.fetchPage(response.data.page + 1)
