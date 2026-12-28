@@ -62,6 +62,7 @@ export class ProductDetails implements OnInit {
   showModal = false;
   isEditing = false;
   editingId: number | null = null;
+  editingProductName = '';
 
   formData: ProductDetailsForm = this.getEmptyForm();
 
@@ -210,6 +211,7 @@ export class ProductDetails implements OnInit {
   openEditModal(item: AdminProductDetails): void {
     this.isEditing = true;
     this.editingId = item.id;
+    this.editingProductName = item.productName;
 
     this.formData = {
       productId: item.productId,
