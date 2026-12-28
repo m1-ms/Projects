@@ -12,6 +12,7 @@ import { EMPTY, Observable, Subscription, catchError, expand, finalize, of, redu
 
 import { AuthService } from './auth.service';
 import { API_CONFIG } from '../api.config';
+import { NotificationService } from './notification';
 
 export interface FavoriteProduct {
   id: number;
@@ -52,6 +53,7 @@ export class FavoritesService {
   private readonly http = inject(HttpClient);
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly notificationService = inject(NotificationService);
   private readonly pendingKey = 'rovika_pending_favorite';
 
   private readonly apiUrl = `${API_CONFIG.baseUrl}/favorites`;
@@ -221,8 +223,11 @@ export class FavoritesService {
   private handleError(error: unknown): void {
     console.error('Favorites API Error:', error);
 
-    this.error.set(
-      'Something went wrong while updating favorites.'
-    );
+    const message =
+      (error as { error?: { message?: string } })?.error?.message ||
+      'Something went wrong while updating favorites.';
+
+    this.error.set(message);
+    this.notificationService.error(message);
   }
 }

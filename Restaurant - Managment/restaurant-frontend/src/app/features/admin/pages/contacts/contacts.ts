@@ -92,7 +92,7 @@ export class Contacts implements OnInit {
           this.messages = [];
 
           if (error.status === 401 || error.status === 403) {
-            this.errorMessage = 'You are not authorized to view contact messages.';
+            this.errorMessage = error.error?.message || 'You are not authorized to view contact messages.';
           } else if (error.status === 0) {
             this.errorMessage = 'Unable to connect to the server. Please try again.';
           } else {

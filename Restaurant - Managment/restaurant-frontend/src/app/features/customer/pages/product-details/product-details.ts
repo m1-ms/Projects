@@ -118,8 +118,8 @@ export class ProductDetails implements OnInit {
         this.loadRelatedProducts();
       },
 
-      error: () => {
-        this.errorMessage = 'productDetails.loadError';
+      error: (error) => {
+        this.errorMessage = error.error?.message || 'productDetails.loadError';
 
         this.loading = false;
         this.cdr.detectChanges();
@@ -236,17 +236,15 @@ export class ProductDetails implements OnInit {
   addToCart(): void {
     if (!this.product) return;
 
-    this.cartService.addItem(
-      this.product,
-      this.quantity,
-      this.selectedSize
-    );
+    const added = { quantity: this.quantity, productName: this.product.name };
 
-    this.notification = 'productDetails.addedToCart';
+    this.notification = '';
 
-    this.notificationParams = {
-      quantity: this.quantity,
-      productName: this.product.name,
-    };
+    // Show the success text only after the cart accepts the item.
+    this.cartService.addItem(this.product, this.quantity, this.selectedSize, () => {
+      this.notification = 'productDetails.addedToCart';
+      this.notificationParams = added;
+      this.cdr.markForCheck();
+    });
   }
 }

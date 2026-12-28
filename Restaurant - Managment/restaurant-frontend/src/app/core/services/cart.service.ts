@@ -164,13 +164,19 @@ export class CartService {
     });
   }
 
-  addItem(product: CartProduct, quantity = 1, selectedSize?: string): void {
+  addItem(
+    product: CartProduct,
+    quantity = 1,
+    selectedSize?: string,
+    onSuccess?: () => void,
+  ): void {
     const pendingGuestItem = this.readGuestItems().find((item) =>
       this.isSameLine(item, product.id, selectedSize),
     );
 
     if (!this.authService.isLoggedIn() || pendingGuestItem) {
       this.addGuestItem(product, quantity, selectedSize);
+      onSuccess?.();
       return;
     }
 
@@ -180,6 +186,7 @@ export class CartService {
         quantity,
         selectedSize: this.normalizeSize(selectedSize),
       }),
+      onSuccess,
     );
   }
 
@@ -524,7 +531,10 @@ export class CartService {
     return this.http.get<CartApiResponse>(this.cartUrl).pipe(map((response) => response.data));
   }
 
-  private executeCartRequest(request: Observable<CartApiResponse>): void {
+  private executeCartRequest(
+    request: Observable<CartApiResponse>,
+    onSuccess?: () => void,
+  ): void {
     this.errorSignal.set('');
     this.loadingSignal.set(true);
 
@@ -536,6 +546,7 @@ export class CartService {
         }
 
         this.applyCart(response.data);
+        onSuccess?.();
       },
       error: (error) => {
         this.errorSignal.set(this.getErrorMessage(error));

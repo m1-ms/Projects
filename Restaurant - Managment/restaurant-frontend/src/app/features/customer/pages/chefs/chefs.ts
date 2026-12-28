@@ -56,7 +56,7 @@ export class Chefs implements OnInit {
       next: response => {
         if (!response.success || !response.data) {
           this.chefs = [];
-          this.errorMessage = 'Unable to load chefs.';
+          this.errorMessage = response.message || 'Unable to load chefs.';
           this.loading = false;
           this.cdr.detectChanges();
           return;
@@ -70,10 +70,10 @@ export class Chefs implements OnInit {
         this.cdr.detectChanges();
       },
 
-      error: () => {
+      error: (error) => {
         this.chefs = [];
         this.errorMessage =
-          'Unable to load chefs. Please try again later.';
+          error.error?.message || 'Unable to load chefs. Please try again later.';
 
         this.loading = false;
         this.cdr.detectChanges();

@@ -31,17 +31,17 @@ export class Navbar {
 
   logout(): void {
     this.authService.logout().subscribe({
-      next: () => {
+      next: (response) => {
         this.notificationService.success(
-          this.translate.instant('customer.logoutSuccess')
+          response.message || this.translate.instant('customer.logoutSuccess')
         );
 
         void this.router.navigate(['/']);
       },
 
-      error: () => {
+      error: (error) => {
         this.notificationService.error(
-          this.translate.instant('customer.logoutError')
+          error.error?.message || this.translate.instant('customer.logoutError')
         );
       },
     });

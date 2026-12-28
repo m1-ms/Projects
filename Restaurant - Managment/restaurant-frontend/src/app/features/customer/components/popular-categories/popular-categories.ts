@@ -35,7 +35,7 @@ export class PopularCategories implements OnInit {
       error: (error) => {
         console.error('Failed to load popular categories:', error);
 
-        this.errorMessage = 'home.categoryLoadError';
+        this.errorMessage = error.error?.message || 'home.categoryLoadError';
 
         this.loading = false;
         this.cdr.detectChanges();

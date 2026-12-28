@@ -74,7 +74,7 @@ export class FeaturedDishes implements OnInit {
       error: (error) => {
         console.error('Failed to load featured products:', error);
 
-        this.errorMessage = 'home.featuredDishesLoadError';
+        this.errorMessage = error.error?.message || 'home.featuredDishesLoadError';
 
         this.loading = false;
         this.cdr.detectChanges();

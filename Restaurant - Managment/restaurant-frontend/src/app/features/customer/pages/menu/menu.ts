@@ -201,7 +201,7 @@ export class Menu implements OnInit {
             this.totalElements = 0;
             this.totalPages = 0;
 
-            this.errorMessage = 'menu.loadError';
+            this.errorMessage = error.error?.message || 'menu.loadError';
           }
 
           this.loading = false;
