@@ -99,6 +99,7 @@ public class OrderServiceImpl implements OrderService {
         order.setCode(generateCode());
         order.setStatus(OrderStatus.PENDING);
         order.setUser(user);
+        order.getProducts().addAll(products.values());
 
         order.setCustomerFullName(request.getCustomerFullName().trim());
         order.setCustomerEmail(request.getCustomerEmail().trim());
