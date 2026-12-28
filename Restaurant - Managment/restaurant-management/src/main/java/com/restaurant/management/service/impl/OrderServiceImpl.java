@@ -12,6 +12,7 @@ import com.restaurant.management.entity.RestaurantOrder;
 import com.restaurant.management.entity.RestaurantOrderItem;
 import com.restaurant.management.entity.RestaurantUser;
 import com.restaurant.management.enums.OrderStatus;
+import com.restaurant.management.repository.specification.OrderSpecifications;
 import com.restaurant.management.exception.EmptyResultException;
 import com.restaurant.management.exception.InvalidRequestException;
 import com.restaurant.management.exception.ResourceNotFoundException;
@@ -271,6 +272,8 @@ public class OrderServiceImpl implements OrderService {
     @Transactional(readOnly = true)
     public PageResponse<OrderResponse> searchOrders(
             AuditSearchCriteria criteria,
+            String key,
+            OrderStatus status,
             int page,
             int size
     ) {
@@ -284,7 +287,8 @@ public class OrderServiceImpl implements OrderService {
 
         Specification<RestaurantOrder> specification =
                 com.restaurant.management.repository.specification.AuditSpecifications
-                        .matching(criteria);
+                        .<RestaurantOrder>matching(criteria)
+                        .and(OrderSpecifications.matching(key, status));
 
         Page<OrderResponse> result = orderRepository
                 .findAll(specification, pageable)

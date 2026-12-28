@@ -84,9 +84,10 @@
           type="search"
           placeholder="Search order or customer..."
           [(ngModel)]="searchTerm"
+          (ngModelChange)="onFiltersChange()"
         />
 
-        <select [(ngModel)]="selectedStatus">
+        <select [(ngModel)]="selectedStatus" (ngModelChange)="onFiltersChange()">
           <option value="All">All Status</option>
           <option value="PENDING">Pending</option>
           <option value="PROCESSING">Processing</option>

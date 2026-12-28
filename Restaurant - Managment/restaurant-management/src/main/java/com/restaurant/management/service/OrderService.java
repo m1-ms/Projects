@@ -23,6 +23,8 @@ public interface OrderService {
 
     PageResponse<OrderResponse> searchOrders(
             AuditSearchCriteria criteria,
+            String key,
+            OrderStatus status,
             int page,
             int size
     );

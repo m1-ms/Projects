@@ -18,6 +18,8 @@ export interface AdminOrderSearchCriteria {
   updatedTo?: string;
   createdBy?: string;
   updatedBy?: string;
+  key?: string;
+  status?: string;
 }
 
 @Injectable({

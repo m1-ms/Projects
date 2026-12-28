@@ -7,7 +7,7 @@ import {
 
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { finalize } from 'rxjs';
+import { finalize, Subscription } from 'rxjs';
 
 import { AdminOrderService } from '../../../../core/services/admin-order.service';
 
@@ -81,6 +81,14 @@ export class Orders implements OnInit {
   detailsLoading = false;
   detailsErrorMessage = '';
 
+  private ordersRequest?: Subscription;
+  private searchTimer?: ReturnType<typeof setTimeout>;
+
+  onFiltersChange(): void {
+    clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => this.loadOrders(1), 350);
+  }
+
   ngOnInit(): void {
     this.loadOrders();
   }
@@ -109,21 +117,9 @@ export class Orders implements OnInit {
       .reduce((total, order) => total + order.total, 0);
   }
 
+  // Search and status filtering are done by the backend.
   get filteredOrders(): AdminOrder[] {
-    const term = this.searchTerm.toLowerCase().trim();
-
-    return this.orders.filter(order => {
-      const matchesSearch =
-        order.code.toLowerCase().includes(term) ||
-        order.customer.fullName.toLowerCase().includes(term) ||
-        order.customer.email.toLowerCase().includes(term);
-
-      const matchesStatus =
-        this.selectedStatus === 'All' ||
-        order.status === this.selectedStatus;
-
-      return matchesSearch && matchesStatus;
-    });
+    return this.orders;
   }
 
   get firstItemIndex(): number {
@@ -141,7 +137,6 @@ export class Orders implements OnInit {
 
   loadOrders(page: number = this.currentPage): void {
     if (
-      this.loading ||
       !Number.isInteger(page) ||
       page < 1 ||
       (this.totalPages > 0 && page > this.totalPages)
@@ -149,11 +144,20 @@ export class Orders implements OnInit {
       return;
     }
 
+    this.ordersRequest?.unsubscribe();
     this.loading = true;
     this.errorMessage = '';
     this.successMessage = '';
+    this.cdr.markForCheck();
 
-    this.adminOrderService.getAllOrders(page, this.pageSize)
+    const key = this.searchTerm.trim();
+    const status = this.selectedStatus === 'All' ? '' : this.selectedStatus;
+
+    const request = key || status
+      ? this.adminOrderService.searchOrders({ key, status }, page, this.pageSize)
+      : this.adminOrderService.getAllOrders(page, this.pageSize);
+
+    this.ordersRequest = request
       .pipe(
         finalize(() => {
           this.loading = false;
@@ -184,6 +188,9 @@ export class Orders implements OnInit {
 
         error: error => {
           this.orders = [];
+          this.totalOrders = 0;
+          this.totalPages = 0;
+          this.currentPage = 1;
 
           this.errorMessage =
             error?.error?.message ||

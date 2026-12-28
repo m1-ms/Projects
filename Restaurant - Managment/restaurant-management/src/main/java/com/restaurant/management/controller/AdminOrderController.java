@@ -6,6 +6,7 @@ import com.restaurant.management.dto.request.OrderStatusUpdateRequest;
 import com.restaurant.management.dto.response.ApiResponse;
 import com.restaurant.management.dto.response.OrderResponse;
 import com.restaurant.management.dto.response.PageResponse;
+import com.restaurant.management.enums.OrderStatus;
 import com.restaurant.management.service.OrderService;
 import com.restaurant.management.util.MessageService;
 import jakarta.validation.Valid;
@@ -69,6 +70,12 @@ public class AdminOrderController {
             @Size(max = 50, message = "{search.user.size}")
             String updatedBy,
 
+            @RequestParam(required = false)
+            @Size(max = 100, message = "{order.key.size}")
+            String key,
+
+            @RequestParam(required = false) OrderStatus status,
+
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size) {
 
@@ -83,7 +90,7 @@ public class AdminOrderController {
 
         return ResponseEntity.ok(ApiResponse.success(
                 messages.get("success.retrieved"),
-                orderService.searchOrders(criteria, page, size)
+                orderService.searchOrders(criteria, key, status, page, size)
         ));
     }
 
