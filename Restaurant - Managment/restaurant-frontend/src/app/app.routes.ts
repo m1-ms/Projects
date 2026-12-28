@@ -76,6 +76,20 @@ export const routes: Routes = [
             .then(m => m.Contacts),
       },
       {
+        path: 'terms',
+        data: { type: 'terms' },
+        loadComponent: () =>
+          import('./features/customer/pages/legal/legal')
+            .then(m => m.Legal),
+      },
+      {
+        path: 'privacy',
+        data: { type: 'privacy' },
+        loadComponent: () =>
+          import('./features/customer/pages/legal/legal')
+            .then(m => m.Legal),
+      },
+      {
         path: 'favorites',
         canActivate: [authGuard],
         loadComponent: () =>
