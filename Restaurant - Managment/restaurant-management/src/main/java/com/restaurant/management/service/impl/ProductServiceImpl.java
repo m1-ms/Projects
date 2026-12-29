@@ -178,9 +178,9 @@ public class ProductServiceImpl implements ProductService {
     @Override
     @Transactional(readOnly = true)
     @Cacheable(cacheNames = CacheNames.PRODUCTS,
-            key = "'search:' + #categoryId + ':' + #key?.trim()?.toLowerCase() + ':' + #page + ':' + #size")
+            key = "'search:' + #categoryId + ':' + #key?.trim()?.toLowerCase() + ':' + #active + ':' + #page + ':' + #size")
     public PageResponse<ProductResponse> search(
-            Long categoryId, String key, int page, int size
+            Long categoryId, String key, Boolean active, int page, int size
     ) {
         Pageable pageable = PaginationUtil.toPageable(
                 page, size, Sort.by(Sort.Direction.ASC, "id")
@@ -194,7 +194,7 @@ public class ProductServiceImpl implements ProductService {
                 (key == null || key.isBlank()) ? null : key.trim();
 
         Page<ProductResponse> result = productRepository
-                .search(categoryId, normalizedKey, pageable)
+                .search(categoryId, normalizedKey, active, pageable)
                 .map(productMapper::toResponse);
 
         if (result.getTotalElements() == 0) {

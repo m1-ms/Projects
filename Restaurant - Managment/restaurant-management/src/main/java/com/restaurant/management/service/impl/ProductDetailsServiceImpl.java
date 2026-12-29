@@ -34,16 +34,18 @@ public class ProductDetailsServiceImpl implements ProductDetailsService {
 
     @Override
     @Transactional(readOnly = true)
-    @Cacheable(cacheNames = CacheNames.PRODUCT_DETAILS, key = "'all:' + #page + ':' + #size")
-    public PageResponse<ProductDetailsResponse> getAll(int page, int size) {
+    @Cacheable(cacheNames = CacheNames.PRODUCT_DETAILS, key = "'all:' + #page + ':' + #size",
+            condition = "#key == null || #key.isBlank()")
+    public PageResponse<ProductDetailsResponse> getAll(int page, int size, String key) {
         Pageable pageable = PaginationUtil.toPageable(
                 page,
                 size,
                 Sort.by(Sort.Direction.ASC, "id")
         );
 
-        Page<ProductDetailsResponse> result = detailsRepository
-                .findAll(pageable)
+        Page<ProductDetailsResponse> result = (key == null || key.isBlank()
+                ? detailsRepository.findAll(pageable)
+                : detailsRepository.search(key.trim(), pageable))
                 .map(detailsMapper::toResponse);
 
         return PageResponse.from(result);

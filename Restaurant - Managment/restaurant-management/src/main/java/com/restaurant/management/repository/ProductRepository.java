@@ -73,10 +73,12 @@ public interface ProductRepository extends JpaRepository<Product, Long>,
               and (:key is null
                    or lower(p.name) like lower(concat('%', :key, '%'))
                    or lower(p.description) like lower(concat('%', :key, '%')))
+              and (:active is null or p.active = :active)
             """)
     Page<Product> search(
             @Param("categoryId") Long categoryId,
             @Param("key") String key,
+            @Param("active") Boolean active,
             Pageable pageable
     );
 

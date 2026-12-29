@@ -54,11 +54,16 @@ export class AdminProductService {
     categoryId: number | null,
     page = 1,
     size = 10,
+    active: boolean | null = null,
   ): Observable<ApiResponse<ProductPage>> {
 
     let params = new HttpParams()
       .set('page', page)
       .set('size', size);
+
+    if (active !== null) {
+      params = params.set('active', active);
+    }
 
     const normalizedKey = key.trim();
 

@@ -64,10 +64,15 @@ export class AdminProductDetailsService {
   getProductDetails(
     page = 1,
     size = 10,
+    key = '',
   ): Observable<AdminProductDetailsApiResponse<AdminProductDetailsPage>> {
-    const params = new HttpParams()
+    let params = new HttpParams()
       .set('page', page)
       .set('size', size);
+
+    if (key) {
+      params = params.set('key', key);
+    }
 
     return this.http.get<
       AdminProductDetailsApiResponse<AdminProductDetailsPage>

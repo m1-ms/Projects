@@ -80,6 +80,14 @@
         <p>View and manage additional information for each product.</p>
       </div>
 
+      <input
+        type="search"
+        class="details-search"
+        placeholder="Search product, ingredients..."
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="onSearchChange()"
+      />
+
       <span class="details-count">
         {{ totalDetails }} Records
       </span>

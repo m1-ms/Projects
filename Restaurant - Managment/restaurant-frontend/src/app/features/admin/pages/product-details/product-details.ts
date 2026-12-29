@@ -8,7 +8,7 @@ import {
 
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { finalize } from 'rxjs';
+import { finalize, Subscription } from 'rxjs';
 
 import {
   AdminProductDetails,
@@ -66,6 +66,15 @@ export class ProductDetails implements OnInit {
 
   formData: ProductDetailsForm = this.getEmptyForm();
 
+  searchTerm = '';
+  private detailsRequest?: Subscription;
+  private searchTimer?: ReturnType<typeof setTimeout>;
+
+  onSearchChange(): void {
+    clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => this.loadProductDetails(1), 350);
+  }
+
   ngOnInit(): void {
     this.loadProductDetails();
     this.loadProducts();
@@ -88,19 +97,21 @@ export class ProductDetails implements OnInit {
   // Load Product Details
 
   loadProductDetails(page: number = this.currentPage): void {
-    if (
-      this.loading ||
-      !Number.isInteger(page) ||
-      page < 1 ||
-      (this.totalPages > 0 && page > this.totalPages)
-    ) {
+    if (!Number.isInteger(page) || page < 1) {
       return;
     }
 
+    this.detailsRequest?.unsubscribe();
     this.loading = true;
     this.errorMessage = '';
+    this.cdr.markForCheck();
 
-    this.detailsService.getProductDetails(page, this.pageSize)
+    const key = this.searchTerm.trim();
+    const request = key
+      ? this.detailsService.getProductDetails(page, this.pageSize, key)
+      : this.detailsService.getProductDetails(page, this.pageSize);
+
+    this.detailsRequest = request
       .pipe(
         finalize(() => {
           this.loading = false;

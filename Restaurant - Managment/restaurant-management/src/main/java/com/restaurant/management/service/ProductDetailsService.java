@@ -7,7 +7,7 @@ import com.restaurant.management.dto.response.ProductDetailsResponse;
 
 public interface ProductDetailsService {
 
-    PageResponse<ProductDetailsResponse> getAll(int page, int size);
+    PageResponse<ProductDetailsResponse> getAll(int page, int size, String key);
 
     ProductDetailsResponse getById(Long id);
 

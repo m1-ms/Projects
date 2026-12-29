@@ -106,15 +106,9 @@ export class Products implements OnInit {
 
   // Filtered Products
 
+  // All filtering is done by the backend.
   get filteredProducts(): ApiProduct[] {
-    return this.products.filter(product => {
-      const matchesStatus =
-        this.selectedStatus === 'All' ||
-        (this.selectedStatus === 'Active' && product.active) ||
-        (this.selectedStatus === 'Inactive' && !product.active);
-
-      return matchesStatus;
-    });
+    return this.products;
   }
 
   // Load Categories
@@ -169,7 +163,9 @@ export class Products implements OnInit {
     const key = this.searchTerm.trim();
     const categoryId = this.selectedCategoryId;
 
-    const hasFilters = Boolean(key) || categoryId !== null;
+    const active = this.selectedStatus === 'All' ? null : this.selectedStatus === 'Active';
+
+    const hasFilters = Boolean(key) || categoryId !== null || active !== null;
 
     const request = hasFilters
       ? this.productService.searchProducts(
@@ -177,6 +173,7 @@ export class Products implements OnInit {
         categoryId,
         page,
         this.pageSize,
+        active,
       )
       : this.productService.getProducts(
         page,

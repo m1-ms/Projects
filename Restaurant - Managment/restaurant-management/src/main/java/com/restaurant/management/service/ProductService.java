@@ -45,7 +45,7 @@ public interface ProductService {
     void deleteAll(List<Long> ids);
 
     PageResponse<ProductResponse> search(
-            Long categoryId, String key, int page, int size
+            Long categoryId, String key, Boolean active, int page, int size
     );
 
     PageResponse<ProductResponse> auditSearch(

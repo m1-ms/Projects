@@ -122,12 +122,14 @@ public class ProductController {
             @RequestParam(required = false)
             @Positive(message = "{category.id.invalid}") Long categoryId,
 
+            @RequestParam(required = false) Boolean active,
+
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size) {
 
         return ResponseEntity.ok(ApiResponse.success(
                 messages.get("success.retrieved"),
-                productService.search(categoryId, key, page, size)
+                productService.search(categoryId, key, active, page, size)
         ));
     }
 
