@@ -36,9 +36,11 @@ public class ContactInfoServiceImpl implements ContactInfoService {
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponse<ContactInfoResponse> getAll(int page, int size) {
+    public PageResponse<ContactInfoResponse> getAll(int page, int size, String key) {
         Pageable pageable = PaginationUtil.toPageable(page, size, Sort.by(Sort.Direction.ASC, "id"));
-        Page<ContactInfoResponse> result = contactInfoRepository.findAll(pageable)
+        Page<ContactInfoResponse> result = (key == null || key.isBlank()
+                ? contactInfoRepository.findAll(pageable)
+                : contactInfoRepository.search(key.trim(), pageable))
                 .map(contactInfoMapper::toResponse);
         return PageResponse.from(result);
     }

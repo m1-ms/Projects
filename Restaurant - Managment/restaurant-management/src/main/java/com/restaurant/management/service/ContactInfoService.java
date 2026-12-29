@@ -8,7 +8,7 @@ public interface ContactInfoService {
 
     ContactInfoResponse save(ContactInfoRequest request);
 
-    PageResponse<ContactInfoResponse> getAll(int page, int size);
+    PageResponse<ContactInfoResponse> getAll(int page, int size, String key);
 
     PageResponse<ContactInfoResponse> getMine(int page, int size);
 

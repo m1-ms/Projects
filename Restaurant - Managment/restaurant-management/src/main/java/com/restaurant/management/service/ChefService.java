@@ -7,7 +7,7 @@ import com.restaurant.management.dto.response.PageResponse;
 
 public interface ChefService {
 
-    PageResponse<ChefResponse> getAll(int page, int size);
+    PageResponse<ChefResponse> getAll(int page, int size, String key);
 
     ChefResponse getById(Long id);
 

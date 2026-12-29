@@ -29,10 +29,15 @@ public class ChefServiceImpl implements ChefService {
 
     @Override
     @Transactional(readOnly = true)
-    @Cacheable(cacheNames = CacheNames.CHEFS, key = "'all:' + #page + ':' + #size")
-    public PageResponse<ChefResponse> getAll(int page, int size) {
+    @Cacheable(cacheNames = CacheNames.CHEFS, key = "'all:' + #page + ':' + #size",
+            condition = "#key == null || #key.isBlank()")
+    public PageResponse<ChefResponse> getAll(int page, int size, String key) {
         Pageable pageable = PaginationUtil.toPageable(page, size, Sort.by(Sort.Direction.ASC, "id"));
-        Page<ChefResponse> result = chefRepository.findAll(pageable).map(chefMapper::toResponse);
+        Page<ChefResponse> result = (key == null || key.isBlank()
+                ? chefRepository.findAll(pageable)
+                : chefRepository.findByNameContainingIgnoreCaseOrSpecializationContainingIgnoreCase(
+                        key.trim(), key.trim(), pageable))
+                .map(chefMapper::toResponse);
         return PageResponse.from(result);
     }
 

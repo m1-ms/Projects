@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { finalize } from 'rxjs';
+import { finalize, Subscription } from 'rxjs';
 
 import {
   AdminChef,
@@ -55,17 +55,17 @@ export class Chefs implements OnInit {
     this.loadChefs();
   }
 
+  // Searching is done by the backend.
   get filteredChefs(): AdminChef[] {
-    const term = this.searchTerm.trim().toLowerCase();
+    return this.chefs;
+  }
 
-    if (!term) {
-      return this.chefs;
-    }
+  private chefsRequest?: Subscription;
+  private searchTimer?: ReturnType<typeof setTimeout>;
 
-    return this.chefs.filter(
-      (chef) =>
-        chef.name.toLowerCase().includes(term) || chef.specialization.toLowerCase().includes(term),
-    );
+  onSearchChange(): void {
+    clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => this.loadChefs(1), 350);
   }
 
   getEmptyForm(): ChefForm {
@@ -80,15 +80,17 @@ export class Chefs implements OnInit {
   }
 
   loadChefs(page = this.currentPage): void {
-    if (this.loading || page < 1) {
+    if (page < 1) {
       return;
     }
 
+    this.chefsRequest?.unsubscribe();
     this.loading = true;
+    this.cdr.markForCheck();
     this.errorMessage = '';
 
-    this.chefService
-      .getChefs(page, this.pageSize)
+    this.chefsRequest = this.chefService
+      .getChefs(page, this.pageSize, this.searchTerm.trim())
       .pipe(
         finalize(() => {
           this.loading = false;

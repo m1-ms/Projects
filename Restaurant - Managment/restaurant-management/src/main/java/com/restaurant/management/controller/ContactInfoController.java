@@ -8,6 +8,7 @@ import com.restaurant.management.service.ContactInfoService;
 import com.restaurant.management.util.MessageService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -38,10 +39,12 @@ public class ContactInfoController {
 
     @GetMapping
     public ResponseEntity<ApiResponse<PageResponse<ContactInfoResponse>>> getAll(
+            @RequestParam(required = false)
+            @Size(max = 100, message = "{order.key.size}") String key,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "10") int size) {
         return ResponseEntity.ok(ApiResponse.success(
-                messages.get("success.retrieved"), contactInfoService.getAll(page, size)));
+                messages.get("success.retrieved"), contactInfoService.getAll(page, size, key)));
     }
 
     @GetMapping("/my")

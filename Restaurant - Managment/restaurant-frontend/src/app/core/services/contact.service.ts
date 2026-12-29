@@ -62,11 +62,18 @@ export class ContactService {
   getMessages(
     page = 1,
     size = 10,
+    key = '',
   ): Observable<ContactApiResponse<ContactPage>> {
+    const params: Record<string, string | number> = { page, size };
+
+    if (key) {
+      params['key'] = key;
+    }
+
     return this.http.get<ContactApiResponse<ContactPage>>(
       this.apiUrl,
       {
-        params: { page, size },
+        params,
       },
     );
   }

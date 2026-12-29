@@ -2,7 +2,7 @@ import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { finalize } from 'rxjs';
+import { finalize, Subscription } from 'rxjs';
 
 import { ContactService, ContactInfo } from '../../../../core/services/contact.service';
 
@@ -48,29 +48,27 @@ export class Contacts implements OnInit {
     return this.messages.length;
   }
 
+  // Searching is done by the backend.
   get filteredMessages(): ContactInfo[] {
-    const term = this.searchTerm.trim().toLowerCase();
+    return this.messages;
+  }
 
-    if (!term) {
-      return this.messages;
-    }
+  private messagesRequest?: Subscription;
+  private searchTimer?: ReturnType<typeof setTimeout>;
 
-    return this.messages.filter(
-      (message) =>
-        message.name.toLowerCase().includes(term) ||
-        message.email.toLowerCase().includes(term) ||
-        message.subject.toLowerCase().includes(term) ||
-        message.message.toLowerCase().includes(term) ||
-        message.username.toLowerCase().includes(term),
-    );
+  onSearchChange(): void {
+    clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => this.loadMessages(1), 350);
   }
 
   loadMessages(page = this.page): void {
+    this.messagesRequest?.unsubscribe();
     this.loading = true;
     this.errorMessage = '';
+    this.cdr.markForCheck();
 
-    this.contactService
-      .getMessages(page, this.pageSize)
+    this.messagesRequest = this.contactService
+      .getMessages(page, this.pageSize, this.searchTerm.trim())
       .pipe(finalize(() => this.cdr.markForCheck()))
       .subscribe({
         next: (response) => {
