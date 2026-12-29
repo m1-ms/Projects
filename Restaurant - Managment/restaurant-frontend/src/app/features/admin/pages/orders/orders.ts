@@ -9,7 +9,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { finalize, Subscription } from 'rxjs';
 
-import { AdminOrderService } from '../../../../core/services/admin-order.service';
+import { AdminOrderService, OrderStats } from '../../../../core/services/admin-order.service';
 
 import {
   Order as ApiOrder,
@@ -89,32 +89,40 @@ export class Orders implements OnInit {
     this.searchTimer = setTimeout(() => this.loadOrders(1), 350);
   }
 
+  stats: OrderStats = { total: 0, pending: 0, processing: 0, completed: 0, revenue: 0 };
+
   ngOnInit(): void {
     this.loadOrders();
+    this.loadStats();
+  }
+
+  private loadStats(): void {
+    this.adminOrderService.getStats().subscribe({
+      next: response => {
+        this.stats = response.data;
+        this.cdr.markForCheck();
+      },
+      error: error => {
+        this.errorMessage = error?.error?.message || 'Unable to load order statistics.';
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   get pendingOrders(): number {
-    return this.orders.filter(
-      order => order.status === 'PENDING',
-    ).length;
+    return this.stats.pending;
   }
 
   get processingOrders(): number {
-    return this.orders.filter(
-      order => order.status === 'PROCESSING',
-    ).length;
+    return this.stats.processing;
   }
 
   get completedOrders(): number {
-    return this.orders.filter(
-      order => order.status === 'COMPLETED',
-    ).length;
+    return this.stats.completed;
   }
 
   get totalRevenue(): number {
-    return this.orders
-      .filter(order => order.status !== 'CANCELLED')
-      .reduce((total, order) => total + order.total, 0);
+    return this.stats.revenue;
   }
 
   // Search and status filtering are done by the backend.
@@ -329,6 +337,8 @@ export class Orders implements OnInit {
 
           this.successMessage =
             response.message || 'Order status updated successfully.';
+
+          this.loadStats();
         },
 
         error: error => {

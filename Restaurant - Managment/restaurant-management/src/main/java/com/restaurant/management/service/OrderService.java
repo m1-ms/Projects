@@ -4,6 +4,7 @@ package com.restaurant.management.service;
 import com.restaurant.management.dto.request.AuditSearchCriteria;
 import com.restaurant.management.dto.request.OrderRequest;
 import com.restaurant.management.dto.response.OrderResponse;
+import com.restaurant.management.dto.response.OrderStatsResponse;
 import com.restaurant.management.dto.response.PageResponse;
 import com.restaurant.management.enums.OrderStatus;
 
@@ -16,6 +17,8 @@ public interface OrderService {
     OrderResponse getMyOrder(Long id);
 
     PageResponse<OrderResponse> getAllOrders(int page, int size);
+
+    OrderStatsResponse getStats();
 
     OrderResponse getOrderById(Long id);
 

@@ -2,14 +2,18 @@
 package com.restaurant.management.repository;
 
 import com.restaurant.management.entity.RestaurantOrder;
+import com.restaurant.management.enums.OrderStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -59,4 +63,9 @@ public interface RestaurantOrderRepository
     boolean existsByProductsId(Long productId);
 
     boolean existsByItems_Product_Id(Long productId);
+
+    long countByStatus(OrderStatus status);
+
+    @Query("select coalesce(sum(o.totalPrice), 0) from RestaurantOrder o where o.status <> :excluded")
+    BigDecimal sumTotalPriceExcluding(@Param("excluded") OrderStatus excluded);
 }

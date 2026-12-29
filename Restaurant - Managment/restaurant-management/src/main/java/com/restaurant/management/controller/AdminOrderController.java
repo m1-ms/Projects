@@ -5,6 +5,7 @@ import com.restaurant.management.dto.request.AuditSearchCriteria;
 import com.restaurant.management.dto.request.OrderStatusUpdateRequest;
 import com.restaurant.management.dto.response.ApiResponse;
 import com.restaurant.management.dto.response.OrderResponse;
+import com.restaurant.management.dto.response.OrderStatsResponse;
 import com.restaurant.management.dto.response.PageResponse;
 import com.restaurant.management.enums.OrderStatus;
 import com.restaurant.management.service.OrderService;
@@ -42,6 +43,13 @@ public class AdminOrderController {
                 messages.get("success.retrieved"),
                 orderService.getAllOrders(page, size)
         ));
+    }
+
+    @GetMapping("/stats")
+    public ResponseEntity<ApiResponse<OrderStatsResponse>> getStats() {
+        return ResponseEntity.ok(ApiResponse.success(
+                messages.get("success.retrieved"),
+                orderService.getStats()));
     }
 
     @GetMapping("/search")

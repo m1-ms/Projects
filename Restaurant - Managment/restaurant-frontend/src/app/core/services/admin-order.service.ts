@@ -22,6 +22,14 @@ export interface AdminOrderSearchCriteria {
   status?: string;
 }
 
+export interface OrderStats {
+  total: number;
+  pending: number;
+  processing: number;
+  completed: number;
+  revenue: number;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -30,6 +38,10 @@ export class AdminOrderService {
   private readonly http = inject(HttpClient);
 
   private readonly apiUrl = `${API_CONFIG.baseUrl}/admin/orders`;
+
+  getStats(): Observable<OrderApiResponse<OrderStats>> {
+    return this.http.get<OrderApiResponse<OrderStats>>(`${this.apiUrl}/stats`);
+  }
 
   getAllOrders(
     page = 1,

@@ -6,6 +6,7 @@ import com.restaurant.management.dto.request.AuditSearchCriteria;
 import com.restaurant.management.dto.request.OrderItemRequest;
 import com.restaurant.management.dto.request.OrderRequest;
 import com.restaurant.management.dto.response.OrderResponse;
+import com.restaurant.management.dto.response.OrderStatsResponse;
 import com.restaurant.management.dto.response.PageResponse;
 import com.restaurant.management.entity.Product;
 import com.restaurant.management.entity.RestaurantOrder;
@@ -194,6 +195,17 @@ public class OrderServiceImpl implements OrderService {
                 ));
 
         return orderMapper.toResponse(order);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public OrderStatsResponse getStats() {
+        return new OrderStatsResponse(
+                orderRepository.count(),
+                orderRepository.countByStatus(OrderStatus.PENDING),
+                orderRepository.countByStatus(OrderStatus.PROCESSING),
+                orderRepository.countByStatus(OrderStatus.COMPLETED),
+                orderRepository.sumTotalPriceExcluding(OrderStatus.CANCELLED));
     }
 
     @Override
