@@ -36,7 +36,6 @@ public interface RestaurantOrderRepository
     @Override
     @EntityGraph(attributePaths = {
             "user",
-            "products",
             "items.product"
     })
     Optional<RestaurantOrder> findById(Long id);
@@ -49,7 +48,6 @@ public interface RestaurantOrderRepository
 
     @EntityGraph(attributePaths = {
             "user",
-            "products",
             "items.product"
     })
     Optional<RestaurantOrder> findByIdAndUserId(
