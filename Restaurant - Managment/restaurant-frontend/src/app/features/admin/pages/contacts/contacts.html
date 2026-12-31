@@ -60,6 +60,8 @@
         <p>Messages received through the contact form.</p>
       </div>
 
+      <button type="button" class="view-btn" (click)="openForm()">+ Add Message</button>
+
       <span class="messages-count">
         {{ filteredMessages.length }} messages
       </span>
@@ -161,6 +163,10 @@
                       class="view-btn"
                       (click)="openMessage(message)">
                       View
+                    </button>
+
+                    <button type="button" class="view-btn" (click)="openForm(message)">
+                      Edit
                     </button>
 
                     <button
@@ -312,5 +318,27 @@
       }
 
     </div>
+  </div>
+}
+
+@if (showForm) {
+  <div class="message-form-overlay">
+    <form class="message-form" (ngSubmit)="saveMessage()">
+      <h2>{{ editingId === null ? 'Add Message' : 'Edit Message' }}</h2>
+
+      <input name="name" placeholder="Name" [(ngModel)]="form.name" required />
+      <input name="email" type="email" placeholder="Email" [(ngModel)]="form.email" required />
+      <input name="subject" placeholder="Subject" [(ngModel)]="form.subject" required />
+      <textarea name="message" rows="4" placeholder="Message" [(ngModel)]="form.message" required></textarea>
+
+      @if (formError) {
+        <p class="message-form__error">{{ formError }}</p>
+      }
+
+      <div class="message-form__actions">
+        <button type="button" class="view-btn" (click)="showForm = false">Cancel</button>
+        <button type="submit" class="view-btn" [disabled]="saving">Save</button>
+      </div>
+    </form>
   </div>
 }

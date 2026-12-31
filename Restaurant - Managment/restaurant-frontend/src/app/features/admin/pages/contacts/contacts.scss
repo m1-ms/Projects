@@ -676,3 +676,39 @@ table {
     }
   }
 }
+
+.message-form-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.message-form {
+  display: grid;
+  gap: 12px;
+  width: min(520px, 92vw);
+  padding: 24px;
+  border-radius: 16px;
+  background: #fff;
+
+  input,
+  textarea {
+    padding: 10px 12px;
+    border: 1px solid #e5e0da;
+    border-radius: 10px;
+  }
+
+  &__error {
+    color: #c0262d;
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+}

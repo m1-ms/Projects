@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -59,6 +60,13 @@ public class ContactInfoController {
     public ResponseEntity<ApiResponse<ContactInfoResponse>> getById(@PathVariable Long id) {
         return ResponseEntity.ok(ApiResponse.success(
                 messages.get("success.retrieved"), contactInfoService.getById(id)));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ApiResponse<ContactInfoResponse>> update(
+            @PathVariable Long id, @Valid @RequestBody ContactInfoRequest request) {
+        return ResponseEntity.ok(ApiResponse.success(
+                messages.get("success.updated"), contactInfoService.update(id, request)));
     }
 
     @DeleteMapping

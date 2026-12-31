@@ -63,6 +63,17 @@ public class ContactInfoServiceImpl implements ContactInfoService {
 
     @Override
     @Transactional
+    public ContactInfoResponse update(Long id, ContactInfoRequest request) {
+        ContactInfo contactInfo = findOrThrow(id);
+        contactInfo.setName(request.getName().trim());
+        contactInfo.setEmail(request.getEmail().trim());
+        contactInfo.setSubject(request.getSubject().trim());
+        contactInfo.setMessage(request.getMessage().trim());
+        return contactInfoMapper.toResponse(contactInfoRepository.saveAndFlush(contactInfo));
+    }
+
+    @Override
+    @Transactional
     public void delete(Long id) {
         contactInfoRepository.delete(findOrThrow(id));
     }

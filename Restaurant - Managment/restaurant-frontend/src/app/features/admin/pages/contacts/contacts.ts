@@ -5,6 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { finalize, Subscription } from 'rxjs';
 
 import { ContactService, ContactInfo } from '../../../../core/services/contact.service';
+import { NotificationService } from '../../../../core/services/notification';
 
 @Component({
   selector: 'app-contacts',
@@ -15,6 +16,61 @@ import { ContactService, ContactInfo } from '../../../../core/services/contact.s
 export class Contacts implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly contactService = inject(ContactService);
+  private readonly notificationService = inject(NotificationService);
+
+  // Add and edit form.
+  showForm = false;
+  saving = false;
+  editingId: number | null = null;
+  formError = '';
+  form = { name: '', email: '', subject: '', message: '' };
+
+  openForm(message?: ContactInfo): void {
+    this.editingId = message?.id ?? null;
+    this.form = {
+      name: message?.name ?? '',
+      email: message?.email ?? '',
+      subject: message?.subject ?? '',
+      message: message?.message ?? '',
+    };
+    this.formError = '';
+    this.showForm = true;
+  }
+
+  saveMessage(): void {
+    if (this.saving) {
+      return;
+    }
+
+    this.saving = true;
+    this.formError = '';
+
+    const request =
+      this.editingId === null
+        ? this.contactService.sendMessage(this.form)
+        : this.contactService.updateMessage(this.editingId, this.form);
+
+    request
+      .pipe(
+        finalize(() => {
+          this.saving = false;
+          this.cdr.markForCheck();
+        }),
+      )
+      .subscribe({
+        next: response => {
+          this.showForm = false;
+          this.notificationService.success(response.message);
+          this.loadMessages();
+        },
+        error: (error: HttpErrorResponse) => {
+          const fields = error.error?.errors;
+          this.formError = fields
+            ? Object.values(fields).join(' ')
+            : error.error?.message || 'Unable to save the message.';
+        },
+      });
+  }
 
   messages: ContactInfo[] = [];
 
