@@ -62,6 +62,8 @@ public interface RestaurantOrderRepository
 
     boolean existsByProductsId(Long productId);
 
+    boolean existsByUserId(Long userId);
+
     boolean existsByItems_Product_Id(Long productId);
 
     long countByStatus(OrderStatus status);

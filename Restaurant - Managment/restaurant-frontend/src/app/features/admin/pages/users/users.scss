@@ -969,3 +969,20 @@ table {
   color: #999;
   font-size: 12px;
 }
+
+.user-form {
+  display: grid;
+  gap: 12px;
+  padding: 24px;
+
+  input,
+  select {
+    padding: 10px 12px;
+    border: 1px solid #e5e0da;
+    border-radius: 10px;
+  }
+
+  .form-error {
+    color: #c0262d;
+  }
+}

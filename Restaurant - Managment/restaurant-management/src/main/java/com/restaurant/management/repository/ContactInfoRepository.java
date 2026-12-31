@@ -14,6 +14,8 @@ import java.util.Optional;
 @Repository
 public interface ContactInfoRepository extends JpaRepository<ContactInfo, Long> {
 
+    void deleteByUser_Id(Long userId);
+
     @EntityGraph(attributePaths = "user")
     @Query("""
             select c from ContactInfo c

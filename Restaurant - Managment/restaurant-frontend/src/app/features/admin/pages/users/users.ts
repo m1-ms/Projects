@@ -8,6 +8,7 @@ import {
   AdminUserFilters,
   AdminUserService,
 } from '../../../../core/services/admin-user.service';
+import { NotificationService } from '../../../../core/services/notification';
 
 @Component({
   selector: 'app-users',
@@ -18,6 +19,105 @@ import {
 export class Users implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly userService = inject(AdminUserService);
+  private readonly notificationService = inject(NotificationService);
+
+  // Add and edit form.
+  showForm = false;
+  saving = false;
+  editingUserId: number | null = null;
+  formError = '';
+  form = this.emptyForm();
+
+  openAddUser(): void {
+    this.editingUserId = null;
+    this.form = this.emptyForm();
+    this.formError = '';
+    this.showForm = true;
+  }
+
+  openEditUser(user: AdminUser): void {
+    this.editingUserId = user.id;
+    this.form = {
+      ...this.emptyForm(),
+      username: user.username,
+      email: user.email ?? '',
+      age: user.age ?? 18,
+      phoneNumber: user.phoneNumber ?? '',
+      address: user.address ?? '',
+      role: user.roles.includes('ADMIN') ? 'ADMIN' : 'USER',
+    };
+    this.formError = '';
+    this.showForm = true;
+  }
+
+  closeForm(): void {
+    this.showForm = false;
+  }
+
+  saveUser(): void {
+    if (this.saving) {
+      return;
+    }
+
+    this.saving = true;
+    this.formError = '';
+
+    const { username, password, ...details } = this.form;
+    const request =
+      this.editingUserId === null
+        ? this.userService.createUser(this.form)
+        : this.userService.updateUser(this.editingUserId, details);
+
+    request
+      .pipe(
+        finalize(() => {
+          this.saving = false;
+          this.cdr.markForCheck();
+        }),
+      )
+      .subscribe({
+        next: (response) => {
+          this.showForm = false;
+          this.notificationService.success(response.message);
+          this.loadUsers();
+        },
+        error: (error: HttpErrorResponse) => {
+          const fields = error.error?.errors;
+          this.formError = fields
+            ? Object.values(fields).join(' ')
+            : error.error?.message || 'Unable to save the user.';
+        },
+      });
+  }
+
+  removeUser(user: AdminUser): void {
+    if (!confirm(`Delete user ${user.username}?`)) {
+      return;
+    }
+
+    this.userService.deleteUser(user.id).subscribe({
+      next: (response) => {
+        this.notificationService.success(response.message);
+        this.loadUsers(this.users.length === 1 && this.currentPage > 1 ? this.currentPage - 1 : this.currentPage);
+        this.cdr.markForCheck();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.notificationService.error(error.error?.message || 'Unable to delete the user.');
+      },
+    });
+  }
+
+  private emptyForm() {
+    return {
+      username: '',
+      email: '',
+      password: '',
+      age: 18,
+      phoneNumber: '',
+      address: '',
+      role: 'USER' as 'ADMIN' | 'USER',
+    };
+  }
 
   readonly pageSize = 10;
 

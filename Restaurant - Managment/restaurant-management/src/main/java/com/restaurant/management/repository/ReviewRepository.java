@@ -24,4 +24,6 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
     );
 
     long countByStatus(ReviewStatus status);
+
+    void deleteByUser_Id(Long userId);
 }

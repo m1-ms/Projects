@@ -69,6 +69,8 @@
         <p>Search and view registered accounts.</p>
       </div>
 
+      <button type="button" class="btn-primary" (click)="openAddUser()">+ Add User</button>
+
       <span class="users-count">
         {{ totalUsers }} Users
       </span>
@@ -224,6 +226,14 @@
                       (click)="openUserDetails(user)"
                     >
                       View Details
+                    </button>
+
+                    <button class="action-btn view-btn" type="button" (click)="openEditUser(user)">
+                      Edit
+                    </button>
+
+                    <button class="action-btn view-btn" type="button" (click)="removeUser(user)">
+                      Delete
                     </button>
 
                   </div>
@@ -412,5 +422,39 @@
 
     </div>
 
+  </div>
+}
+
+@if (showForm) {
+  <div class="modal-overlay">
+    <form class="user-modal user-form" (ngSubmit)="saveUser()">
+      <h2>{{ editingUserId === null ? 'Add User' : 'Edit User' }}</h2>
+
+      @if (editingUserId === null) {
+        <input name="username" placeholder="Username" [(ngModel)]="form.username" required />
+        <input name="password" type="password" placeholder="Password" [(ngModel)]="form.password" required />
+      } @else {
+        <strong>{{ form.username }}</strong>
+      }
+
+      <input name="email" type="email" placeholder="Email" [(ngModel)]="form.email" required />
+      <input name="age" type="number" min="16" max="80" placeholder="Age" [(ngModel)]="form.age" required />
+      <input name="phoneNumber" placeholder="Phone" [(ngModel)]="form.phoneNumber" />
+      <input name="address" placeholder="Address" [(ngModel)]="form.address" />
+
+      <select name="role" [(ngModel)]="form.role">
+        <option value="USER">Customer</option>
+        <option value="ADMIN">Admin</option>
+      </select>
+
+      @if (formError) {
+        <p class="form-error">{{ formError }}</p>
+      }
+
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="btn-primary" [disabled]="saving">Save</button>
+      </div>
+    </form>
   </div>
 }

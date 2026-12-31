@@ -1,6 +1,14 @@
 package com.restaurant.management.controller;
 
+import com.restaurant.management.dto.request.AdminUserRequest;
+import com.restaurant.management.dto.request.AdminUserUpdateRequest;
 import com.restaurant.management.dto.request.AuditSearchCriteria;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import com.restaurant.management.dto.response.ApiResponse;
 import com.restaurant.management.dto.response.PageResponse;
 import com.restaurant.management.dto.response.UserResponse;
@@ -40,6 +48,26 @@ public class AdminUserController {
         AuditSearchCriteria criteria = new AuditSearchCriteria(createdFrom, createdTo, null, null, null, null);
         return ResponseEntity.ok(ApiResponse.success(
                 messages.get("success.retrieved"), userService.getUsers(key, role, criteria, page, size)));
+    }
+
+    @PostMapping
+    public ResponseEntity<ApiResponse<UserResponse>> createUser(
+            @Valid @RequestBody AdminUserRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(
+                messages.get("success.created"), userService.createUser(request)));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ApiResponse<UserResponse>> updateUser(
+            @PathVariable Long id, @Valid @RequestBody AdminUserUpdateRequest request) {
+        return ResponseEntity.ok(ApiResponse.success(
+                messages.get("success.updated"), userService.updateUser(id, request)));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse<Void>> deleteUser(@PathVariable Long id) {
+        userService.deleteUser(id);
+        return ResponseEntity.ok(ApiResponse.success(messages.get("success.deleted"), null));
     }
 
     @GetMapping("/{id}")
