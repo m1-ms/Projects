@@ -2,7 +2,6 @@ package com.restaurant.management.service.impl;
 
 import com.restaurant.management.config.CacheNames;
 import com.restaurant.management.dto.request.AdminUserRequest;
-import com.restaurant.management.dto.request.AdminUserUpdateRequest;
 import com.restaurant.management.dto.request.AuditSearchCriteria;
 import com.restaurant.management.dto.request.UserProfileUpdateRequest;
 import com.restaurant.management.dto.response.PageResponse;
@@ -98,26 +97,6 @@ public class UserServiceImpl implements UserService {
 
         RestaurantUser user = userMapper.toEntity(
                 request, passwordEncoder.encode(request.getPassword()), findRole(RoleCode.USER));
-        if (request.getRole() == RoleCode.ADMIN) {
-            user.getRoles().add(findRole(RoleCode.ADMIN));
-        }
-
-        return userMapper.toResponse(userRepository.save(user));
-    }
-
-    @Override
-    @Transactional
-    public UserResponse updateUser(Long id, AdminUserUpdateRequest request) {
-        RestaurantUser user = findOrThrow(id);
-
-        if (isCurrentUser(id) && request.getRole() != RoleCode.ADMIN) {
-            throw new InvalidRequestException("user.self.role");
-        }
-
-        applyDetails(user, request);
-
-        user.getRoles().clear();
-        user.getRoles().add(findRole(RoleCode.USER));
         if (request.getRole() == RoleCode.ADMIN) {
             user.getRoles().add(findRole(RoleCode.ADMIN));
         }

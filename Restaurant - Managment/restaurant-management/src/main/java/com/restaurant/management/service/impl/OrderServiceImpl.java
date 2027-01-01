@@ -199,6 +199,32 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional(readOnly = true)
+    public String getAdminNote(Long id) {
+        return findOrder(id).getAdminNote();
+    }
+
+    @Override
+    @Transactional
+    public String updateAdminNote(Long id, String note) {
+        RestaurantOrder order = findOrder(id);
+        order.setAdminNote(note == null || note.isBlank() ? null : note.trim());
+        return order.getAdminNote();
+    }
+
+    @Override
+    @Transactional
+    @CacheEvict(cacheNames = CacheNames.DASHBOARD, allEntries = true)
+    public void delete(Long id) {
+        orderRepository.delete(findOrder(id));
+    }
+
+    private RestaurantOrder findOrder(Long id) {
+        return orderRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("order.notfound", String.valueOf(id)));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public OrderStatsResponse getStats() {
         return new OrderStatsResponse(
                 orderRepository.count(),

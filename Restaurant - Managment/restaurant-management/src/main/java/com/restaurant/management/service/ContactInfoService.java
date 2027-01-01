@@ -14,7 +14,5 @@ public interface ContactInfoService {
 
     ContactInfoResponse getById(Long id);
 
-    ContactInfoResponse update(Long id, ContactInfoRequest request);
-
     void delete(Long id);
 }

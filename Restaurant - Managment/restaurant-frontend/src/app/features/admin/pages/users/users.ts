@@ -24,28 +24,11 @@ export class Users implements OnInit {
   // Add and edit form.
   showForm = false;
   saving = false;
-  editingUserId: number | null = null;
   formError = '';
   form = this.emptyForm();
 
   openAddUser(): void {
-    this.editingUserId = null;
     this.form = this.emptyForm();
-    this.formError = '';
-    this.showForm = true;
-  }
-
-  openEditUser(user: AdminUser): void {
-    this.editingUserId = user.id;
-    this.form = {
-      ...this.emptyForm(),
-      username: user.username,
-      email: user.email ?? '',
-      age: user.age ?? 18,
-      phoneNumber: user.phoneNumber ?? '',
-      address: user.address ?? '',
-      role: user.roles.includes('ADMIN') ? 'ADMIN' : 'USER',
-    };
     this.formError = '';
     this.showForm = true;
   }
@@ -62,13 +45,8 @@ export class Users implements OnInit {
     this.saving = true;
     this.formError = '';
 
-    const { username, password, ...details } = this.form;
-    const request =
-      this.editingUserId === null
-        ? this.userService.createUser(this.form)
-        : this.userService.updateUser(this.editingUserId, details);
-
-    request
+    this.userService
+      .createUser(this.form)
       .pipe(
         finalize(() => {
           this.saving = false;

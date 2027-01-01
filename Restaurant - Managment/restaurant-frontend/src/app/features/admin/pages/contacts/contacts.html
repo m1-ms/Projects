@@ -165,10 +165,6 @@
                       View
                     </button>
 
-                    <button type="button" class="view-btn" (click)="openForm(message)">
-                      Edit
-                    </button>
-
                     <button
                       type="button"
                       class="delete-btn"
@@ -324,7 +320,7 @@
 @if (showForm) {
   <div class="message-form-overlay">
     <form class="message-form" (ngSubmit)="saveMessage()">
-      <h2>{{ editingId === null ? 'Add Message' : 'Edit Message' }}</h2>
+      <h2>Add Message</h2>
 
       <input name="name" placeholder="Name" [(ngModel)]="form.name" required />
       <input name="email" type="email" placeholder="Email" [(ngModel)]="form.email" required />

@@ -10,7 +10,10 @@ import com.restaurant.management.dto.response.PageResponse;
 import com.restaurant.management.enums.OrderStatus;
 import com.restaurant.management.service.OrderService;
 import com.restaurant.management.util.MessageService;
+import com.restaurant.management.dto.request.AdminNoteRequest;
 import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -43,6 +46,25 @@ public class AdminOrderController {
                 messages.get("success.retrieved"),
                 orderService.getAllOrders(page, size)
         ));
+    }
+
+    @GetMapping("/{id}/note")
+    public ResponseEntity<ApiResponse<String>> getNote(@PathVariable Long id) {
+        return ResponseEntity.ok(ApiResponse.success(
+                messages.get("success.retrieved"), orderService.getAdminNote(id)));
+    }
+
+    @PutMapping("/{id}/note")
+    public ResponseEntity<ApiResponse<String>> updateNote(
+            @PathVariable Long id, @Valid @RequestBody AdminNoteRequest request) {
+        return ResponseEntity.ok(ApiResponse.success(
+                messages.get("success.updated"), orderService.updateAdminNote(id, request.getNote())));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse<Void>> delete(@PathVariable Long id) {
+        orderService.delete(id);
+        return ResponseEntity.ok(ApiResponse.success(messages.get("success.deleted"), null));
     }
 
     @GetMapping("/stats")

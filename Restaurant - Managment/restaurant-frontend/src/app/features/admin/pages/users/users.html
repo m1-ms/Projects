@@ -228,10 +228,6 @@
                       View Details
                     </button>
 
-                    <button class="action-btn view-btn" type="button" (click)="openEditUser(user)">
-                      Edit
-                    </button>
-
                     <button class="action-btn view-btn" type="button" (click)="removeUser(user)">
                       Delete
                     </button>
@@ -428,14 +424,10 @@
 @if (showForm) {
   <div class="modal-overlay">
     <form class="user-modal user-form" (ngSubmit)="saveUser()">
-      <h2>{{ editingUserId === null ? 'Add User' : 'Edit User' }}</h2>
+      <h2>Add User</h2>
 
-      @if (editingUserId === null) {
-        <input name="username" placeholder="Username" [(ngModel)]="form.username" required />
-        <input name="password" type="password" placeholder="Password" [(ngModel)]="form.password" required />
-      } @else {
-        <strong>{{ form.username }}</strong>
-      }
+      <input name="username" placeholder="Username" [(ngModel)]="form.username" required />
+      <input name="password" type="password" placeholder="Password" [(ngModel)]="form.password" required />
 
       <input name="email" type="email" placeholder="Email" [(ngModel)]="form.email" required />
       <input name="age" type="number" min="16" max="80" placeholder="Age" [(ngModel)]="form.age" required />

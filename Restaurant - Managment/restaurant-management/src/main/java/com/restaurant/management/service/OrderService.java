@@ -20,6 +20,12 @@ public interface OrderService {
 
     OrderStatsResponse getStats();
 
+    String getAdminNote(Long id);
+
+    String updateAdminNote(Long id, String note);
+
+    void delete(Long id);
+
     OrderResponse getOrderById(Long id);
 
     OrderResponse updateStatus(Long id, OrderStatus status);

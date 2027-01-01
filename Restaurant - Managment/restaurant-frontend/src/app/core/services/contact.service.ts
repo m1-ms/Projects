@@ -86,13 +86,6 @@ export class ContactService {
     );
   }
 
-  updateMessage(
-    id: number,
-    request: ContactMessageRequest,
-  ): Observable<ContactApiResponse<ContactInfo>> {
-    return this.http.put<ContactApiResponse<ContactInfo>>(`${this.apiUrl}/${id}`, request);
-  }
-
   deleteMessage(
     id: number,
   ): Observable<ContactApiResponse<null>> {

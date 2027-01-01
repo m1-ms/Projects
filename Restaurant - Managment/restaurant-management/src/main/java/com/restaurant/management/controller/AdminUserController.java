@@ -1,7 +1,6 @@
 package com.restaurant.management.controller;
 
 import com.restaurant.management.dto.request.AdminUserRequest;
-import com.restaurant.management.dto.request.AdminUserUpdateRequest;
 import com.restaurant.management.dto.request.AuditSearchCriteria;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -55,13 +54,6 @@ public class AdminUserController {
             @Valid @RequestBody AdminUserRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(
                 messages.get("success.created"), userService.createUser(request)));
-    }
-
-    @PutMapping("/{id}")
-    public ResponseEntity<ApiResponse<UserResponse>> updateUser(
-            @PathVariable Long id, @Valid @RequestBody AdminUserUpdateRequest request) {
-        return ResponseEntity.ok(ApiResponse.success(
-                messages.get("success.updated"), userService.updateUser(id, request)));
     }
 
     @DeleteMapping("/{id}")

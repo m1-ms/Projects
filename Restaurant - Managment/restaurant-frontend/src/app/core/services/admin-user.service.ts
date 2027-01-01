@@ -81,10 +81,6 @@ export class AdminUserService {
     return this.http.post<AdminUserApiResponse<AdminUser>>(this.apiUrl, user);
   }
 
-  updateUser(id: number, user: object): Observable<AdminUserApiResponse<AdminUser>> {
-    return this.http.put<AdminUserApiResponse<AdminUser>>(`${this.apiUrl}/${id}`, user);
-  }
-
   deleteUser(id: number): Observable<AdminUserApiResponse<null>> {
     return this.http.delete<AdminUserApiResponse<null>>(`${this.apiUrl}/${id}`);
   }

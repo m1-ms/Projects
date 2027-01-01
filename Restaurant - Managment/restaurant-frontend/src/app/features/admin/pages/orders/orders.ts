@@ -10,6 +10,7 @@ import { FormsModule } from '@angular/forms';
 import { finalize, Subscription } from 'rxjs';
 
 import { AdminOrderService, OrderStats } from '../../../../core/services/admin-order.service';
+import { NotificationService } from '../../../../core/services/notification';
 
 import {
   Order as ApiOrder,
@@ -57,6 +58,46 @@ export class Orders implements OnInit {
 
   private readonly adminOrderService = inject(AdminOrderService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly notificationService = inject(NotificationService);
+
+  adminNote = '';
+
+  private loadNote(id: number): void {
+    this.adminNote = '';
+    this.adminOrderService.getNote(id).subscribe({
+      next: response => {
+        this.adminNote = response.data ?? '';
+        this.cdr.markForCheck();
+      },
+      error: error => this.notificationService.error(error?.error?.message || 'Unable to load the note.'),
+    });
+  }
+
+  saveNote(id: number): void {
+    this.adminOrderService.saveNote(id, this.adminNote).subscribe({
+      next: response => this.notificationService.success(response.message),
+      error: error => {
+        const fields = error?.error?.errors;
+        this.notificationService.error(
+          fields ? Object.values(fields).join(' ') : error?.error?.message || 'Unable to save the note.');
+      },
+    });
+  }
+
+  removeOrder(id: number, code: string): void {
+    if (!confirm(`Delete order ${code}?`)) {
+      return;
+    }
+
+    this.adminOrderService.deleteOrder(id).subscribe({
+      next: response => {
+        this.notificationService.success(response.message);
+        this.loadOrders(this.orders.length === 1 && this.currentPage > 1 ? this.currentPage - 1 : this.currentPage);
+        this.loadStats();
+      },
+      error: error => this.notificationService.error(error?.error?.message || 'Unable to delete the order.'),
+    });
+  }
 
   readonly pageSize = 10;
 
@@ -256,6 +297,7 @@ export class Orders implements OnInit {
   openDetails(order: AdminOrder): void {
     this.selectedOrder = order;
     this.showDetailsModal = true;
+    this.loadNote(order.id);
     this.detailsLoading = true;
     this.detailsErrorMessage = '';
 

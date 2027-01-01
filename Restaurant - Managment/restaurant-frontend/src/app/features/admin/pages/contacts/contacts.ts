@@ -21,18 +21,11 @@ export class Contacts implements OnInit {
   // Add and edit form.
   showForm = false;
   saving = false;
-  editingId: number | null = null;
   formError = '';
   form = { name: '', email: '', subject: '', message: '' };
 
-  openForm(message?: ContactInfo): void {
-    this.editingId = message?.id ?? null;
-    this.form = {
-      name: message?.name ?? '',
-      email: message?.email ?? '',
-      subject: message?.subject ?? '',
-      message: message?.message ?? '',
-    };
+  openForm(): void {
+    this.form = { name: '', email: '', subject: '', message: '' };
     this.formError = '';
     this.showForm = true;
   }
@@ -45,12 +38,8 @@ export class Contacts implements OnInit {
     this.saving = true;
     this.formError = '';
 
-    const request =
-      this.editingId === null
-        ? this.contactService.sendMessage(this.form)
-        : this.contactService.updateMessage(this.editingId, this.form);
-
-    request
+    this.contactService
+      .sendMessage(this.form)
       .pipe(
         finalize(() => {
           this.saving = false;

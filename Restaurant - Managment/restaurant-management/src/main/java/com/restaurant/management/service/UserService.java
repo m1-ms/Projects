@@ -1,7 +1,6 @@
 package com.restaurant.management.service;
 
 import com.restaurant.management.dto.request.AdminUserRequest;
-import com.restaurant.management.dto.request.AdminUserUpdateRequest;
 import com.restaurant.management.dto.request.AuditSearchCriteria;
 import com.restaurant.management.dto.request.UserProfileUpdateRequest;
 import com.restaurant.management.dto.response.PageResponse;
@@ -16,8 +15,6 @@ public interface UserService {
     UserResponse getUser(Long id);
 
     UserResponse createUser(AdminUserRequest request);
-
-    UserResponse updateUser(Long id, AdminUserUpdateRequest request);
 
     void deleteUser(Long id);
 

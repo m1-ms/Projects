@@ -197,6 +197,10 @@
                       View
                     </button>
 
+                    <button type="button" class="view-button" (click)="removeOrder(order.id, order.code)">
+                      Delete
+                    </button>
+
                   </div>
                 </td>
 
@@ -424,6 +428,13 @@
             <strong>${{ order.total | number:'1.2-2' }}</strong>
           </div>
 
+        </div>
+
+        <!-- Private admin note -->
+        <div class="admin-note">
+          <label for="adminNote">Admin note (not visible to the customer)</label>
+          <textarea id="adminNote" rows="3" maxlength="1000" [(ngModel)]="adminNote"></textarea>
+          <button type="button" class="view-button" (click)="saveNote(order.id)">Save note</button>
         </div>
 
         <!-- Order Status -->

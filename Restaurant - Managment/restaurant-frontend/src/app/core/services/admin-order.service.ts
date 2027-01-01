@@ -39,6 +39,18 @@ export class AdminOrderService {
 
   private readonly apiUrl = `${API_CONFIG.baseUrl}/admin/orders`;
 
+  getNote(id: number): Observable<OrderApiResponse<string | null>> {
+    return this.http.get<OrderApiResponse<string | null>>(`${this.apiUrl}/${id}/note`);
+  }
+
+  saveNote(id: number, note: string): Observable<OrderApiResponse<string | null>> {
+    return this.http.put<OrderApiResponse<string | null>>(`${this.apiUrl}/${id}/note`, { note });
+  }
+
+  deleteOrder(id: number): Observable<OrderApiResponse<null>> {
+    return this.http.delete<OrderApiResponse<null>>(`${this.apiUrl}/${id}`);
+  }
+
   getStats(): Observable<OrderApiResponse<OrderStats>> {
     return this.http.get<OrderApiResponse<OrderStats>>(`${this.apiUrl}/stats`);
   }

@@ -94,6 +94,10 @@ public class RestaurantOrder extends BaseAuditEntity {
     @BatchSize(size = 50)
     private List<RestaurantOrderItem> items = new ArrayList<>();
 
+    // Private to administrators. It is not part of OrderResponse.
+    @Column(name = "admin_note", length = 1000)
+    private String adminNote;
+
     /*
      * Kept temporarily to preserve compatibility with existing orders.
      * It will be reviewed when the legacy order data migration is handled.
