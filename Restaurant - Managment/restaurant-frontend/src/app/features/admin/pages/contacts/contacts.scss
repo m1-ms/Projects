@@ -839,3 +839,35 @@ table {
   color: #c0262d;
   text-align: center;
 }
+// Message details window
+.message-modal {
+  .modal-header,
+  .modal-footer { padding: 0; }
+  .modal-header { margin-bottom: 18px; }
+  .modal-footer { margin-top: 20px; }
+
+  .customer-details__info {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+
+    h3, p { margin: 0 0 4px; }
+    p { font-size: 13px; }
+    small { display: inline-block; margin-inline-end: 14px; color: #8a8580; font-size: 12px; }
+  }
+
+  .message-information {
+    gap: 16px;
+    margin: 18px 0;
+    padding: 16px;
+    border-radius: 10px;
+    background: #fafaf9;
+
+    strong { display: block; margin-top: 4px; font-size: 13px; overflow-wrap: anywhere; }
+  }
+
+  .message-content {
+    h3 { margin: 0 0 8px; font-size: 13px; }
+    p { margin: 0; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+  }
+}
