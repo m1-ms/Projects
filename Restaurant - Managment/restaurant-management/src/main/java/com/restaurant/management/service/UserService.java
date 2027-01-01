@@ -16,6 +16,8 @@ public interface UserService {
 
     UserResponse createUser(AdminUserRequest request);
 
+    UserResponse updateRole(Long id, RoleCode role);
+
     void deleteUser(Long id);
 
     UserResponse updateCurrentUser(UserProfileUpdateRequest request);

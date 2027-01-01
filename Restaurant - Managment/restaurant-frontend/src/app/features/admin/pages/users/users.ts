@@ -9,6 +9,7 @@ import {
   AdminUserService,
 } from '../../../../core/services/admin-user.service';
 import { NotificationService } from '../../../../core/services/notification';
+import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
   selector: 'app-users',
@@ -27,7 +28,49 @@ export class Users implements OnInit {
   formError = '';
   form = this.emptyForm();
 
+  private readonly authService = inject(AuthService);
+
+  editingMe = false;
+
+  isMe(user: AdminUser): boolean {
+    return user.username === this.authService.getUser()?.username;
+  }
+
+  openEditMe(user: AdminUser): void {
+    this.editingMe = true;
+    this.form = {
+      ...this.emptyForm(),
+      email: user.email ?? '',
+      age: user.age ?? 18,
+      phoneNumber: user.phoneNumber ?? '',
+      address: user.address ?? '',
+    };
+    this.formError = '';
+    this.showForm = true;
+  }
+
+  changeRole(user: AdminUser): void {
+    const role = user.roles.includes('ADMIN') ? 'USER' : 'ADMIN';
+    const label = role === 'ADMIN' ? 'Admin' : 'Customer';
+
+    if (!confirm(`Make ${user.username} ${label}?`)) {
+      return;
+    }
+
+    this.userService.setRole(user.id, role).subscribe({
+      next: (response) => {
+        this.notificationService.success(response.message);
+        this.loadUsers();
+        this.cdr.markForCheck();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.notificationService.error(error.error?.message || 'Unable to change the role.');
+      },
+    });
+  }
+
   openAddUser(): void {
+    this.editingMe = false;
     this.form = this.emptyForm();
     this.formError = '';
     this.showForm = true;
@@ -45,8 +88,12 @@ export class Users implements OnInit {
     this.saving = true;
     this.formError = '';
 
-    this.userService
-      .createUser(this.form)
+    const { email, age, phoneNumber, address } = this.form;
+    const request = this.editingMe
+      ? this.userService.updateMyDetails({ email, age, phoneNumber, address })
+      : this.userService.createUser(this.form);
+
+    request
       .pipe(
         finalize(() => {
           this.saving = false;

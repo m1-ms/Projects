@@ -81,6 +81,15 @@ export class AdminUserService {
     return this.http.post<AdminUserApiResponse<AdminUser>>(this.apiUrl, user);
   }
 
+  // Admins edit only their own details; other accounts only get a role change.
+  updateMyDetails(details: object): Observable<AdminUserApiResponse<AdminUser>> {
+    return this.http.put<AdminUserApiResponse<AdminUser>>(`${API_CONFIG.baseUrl}/users/me`, details);
+  }
+
+  setRole(id: number, role: 'ADMIN' | 'USER'): Observable<AdminUserApiResponse<AdminUser>> {
+    return this.http.patch<AdminUserApiResponse<AdminUser>>(`${this.apiUrl}/${id}/role`, { role });
+  }
+
   deleteUser(id: number): Observable<AdminUserApiResponse<null>> {
     return this.http.delete<AdminUserApiResponse<null>>(`${this.apiUrl}/${id}`);
   }

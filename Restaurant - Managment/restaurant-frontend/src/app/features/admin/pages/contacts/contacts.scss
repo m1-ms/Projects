@@ -712,3 +712,130 @@ table {
     gap: 10px;
   }
 }
+.page-eyebrow,
+.modal-eyebrow {
+  color: #e3262f;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.refresh-button,
+.view-btn,
+.delete-btn,
+.close-btn,
+.pagination-controls button {
+  padding: 9px 16px;
+  border: 1px solid #e5e0da;
+  border-radius: 10px;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.view-btn {
+  color: #2563c9;
+  background: #eef4ff;
+  border-color: #eef4ff;
+}
+
+.delete-btn {
+  color: #c0262d;
+  background: #fdeeee;
+  border-color: #fdeeee;
+}
+
+.stat-icon,
+.empty-icon {
+  font-size: 22px;
+  color: #e3262f;
+}
+
+.messages-section {
+  background: #fff;
+  border: 1px solid #f0ece8;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.messages-header,
+.modal-header,
+.modal-footer,
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 20px 24px;
+
+  h2 {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  p {
+    margin: 4px 0 0;
+    color: #8a8580;
+    font-size: 12px;
+  }
+}
+
+.filters-bar {
+  padding: 0 24px 18px;
+}
+
+.messages-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  th,
+  td {
+    padding: 14px 24px;
+    border-top: 1px solid #f0ece8;
+    text-align: start;
+  }
+
+  th {
+    color: #8a8580;
+    font-size: 11px;
+    text-transform: uppercase;
+  }
+}
+
+.pagination-info {
+  color: #8a8580;
+  font-size: 12px;
+}
+
+.pagination-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.message-information {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0 24px 16px;
+}
+
+.information-item span {
+  display: block;
+  color: #8a8580;
+  font-size: 11px;
+}
+
+.error-state {
+  padding: 30px;
+  color: #c0262d;
+  text-align: center;
+}

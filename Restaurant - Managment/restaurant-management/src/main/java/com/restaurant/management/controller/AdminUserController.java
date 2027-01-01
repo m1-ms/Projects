@@ -2,7 +2,9 @@ package com.restaurant.management.controller;
 
 import com.restaurant.management.dto.request.AdminUserRequest;
 import com.restaurant.management.dto.request.AuditSearchCriteria;
+import com.restaurant.management.dto.request.RoleUpdateRequest;
 import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -54,6 +56,13 @@ public class AdminUserController {
             @Valid @RequestBody AdminUserRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success(
                 messages.get("success.created"), userService.createUser(request)));
+    }
+
+    @PatchMapping("/{id}/role")
+    public ResponseEntity<ApiResponse<UserResponse>> updateRole(
+            @PathVariable Long id, @Valid @RequestBody RoleUpdateRequest request) {
+        return ResponseEntity.ok(ApiResponse.success(
+                messages.get("success.updated"), userService.updateRole(id, request.getRole())));
     }
 
     @DeleteMapping("/{id}")

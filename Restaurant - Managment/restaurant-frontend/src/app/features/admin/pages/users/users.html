@@ -228,9 +228,19 @@
                       View Details
                     </button>
 
-                    <button class="action-btn view-btn" type="button" (click)="removeUser(user)">
-                      Delete
-                    </button>
+                    @if (isMe(user)) {
+                      <button class="action-btn view-btn" type="button" (click)="openEditMe(user)">
+                        Edit
+                      </button>
+                    } @else {
+                      <button class="action-btn view-btn" type="button" (click)="changeRole(user)">
+                        {{ user.roles.includes('ADMIN') ? 'Make Customer' : 'Make Admin' }}
+                      </button>
+
+                      <button class="action-btn view-btn" type="button" (click)="removeUser(user)">
+                        Delete
+                      </button>
+                    }
 
                   </div>
                 </td>
@@ -424,20 +434,24 @@
 @if (showForm) {
   <div class="modal-overlay">
     <form class="user-modal user-form" (ngSubmit)="saveUser()">
-      <h2>Add User</h2>
+      <h2>{{ editingMe ? 'Edit My Details' : 'Add User' }}</h2>
 
-      <input name="username" placeholder="Username" [(ngModel)]="form.username" required />
-      <input name="password" type="password" placeholder="Password" [(ngModel)]="form.password" required />
+      @if (!editingMe) {
+        <input name="username" placeholder="Username" [(ngModel)]="form.username" required />
+        <input name="password" type="password" placeholder="Password" [(ngModel)]="form.password" required />
+      }
 
       <input name="email" type="email" placeholder="Email" [(ngModel)]="form.email" required />
       <input name="age" type="number" min="16" max="80" placeholder="Age" [(ngModel)]="form.age" required />
       <input name="phoneNumber" placeholder="Phone" [(ngModel)]="form.phoneNumber" />
       <input name="address" placeholder="Address" [(ngModel)]="form.address" />
 
-      <select name="role" [(ngModel)]="form.role">
-        <option value="USER">Customer</option>
-        <option value="ADMIN">Admin</option>
-      </select>
+      @if (!editingMe) {
+        <select name="role" [(ngModel)]="form.role">
+          <option value="USER">Customer</option>
+          <option value="ADMIN">Admin</option>
+        </select>
+      }
 
       @if (formError) {
         <p class="form-error">{{ formError }}</p>

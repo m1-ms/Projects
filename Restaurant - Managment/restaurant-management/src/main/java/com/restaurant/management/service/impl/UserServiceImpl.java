@@ -106,6 +106,22 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
+    public UserResponse updateRole(Long id, RoleCode role) {
+        RestaurantUser user = findOrThrow(id);
+        if (isCurrentUser(id)) {
+            throw new InvalidRequestException("user.self.role");
+        }
+
+        user.getRoles().clear();
+        user.getRoles().add(findRole(RoleCode.USER));
+        if (role == RoleCode.ADMIN) {
+            user.getRoles().add(findRole(RoleCode.ADMIN));
+        }
+        return userMapper.toResponse(userRepository.save(user));
+    }
+
+    @Override
+    @Transactional
     @CacheEvict(cacheNames = CacheNames.DASHBOARD, allEntries = true)
     public void deleteUser(Long id) {
         RestaurantUser user = findOrThrow(id);
